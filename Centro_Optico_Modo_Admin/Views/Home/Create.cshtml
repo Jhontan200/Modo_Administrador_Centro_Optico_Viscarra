@@ -1,0 +1,109 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewBag.Title = "Panel de Reportes";
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+
+<main class="min-h-screen p-6 bg-[#070707] text-[#F5F5F5]">
+    <div class="max-w-5xl mx-auto mb-10 border-l-4 border-[#ba1414] pl-6">
+        <h2 class="text-4xl font-bold uppercase italic text-white">Generador de <span class="text-[#ba1414]">Reportes</span></h2>
+        <p class="text-xs opacity-50 uppercase tracking-widest">Configuración de parámetros y vista previa</p>
+    </div>
+
+    <div class="max-w-5xl mx-auto space-y-6">
+        <div class="bg-[#121212] rounded-md border border-white/5 p-8 shadow-2xl">
+            @using (Html.BeginForm("Create", "Home", FormMethod.Post, new { id = "formReporte" }))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="formato" id="formatoSeleccionado" value="PDF" />
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-[10px] font-bold text-[#ba1414] uppercase mb-2 tracking-widest">Entidad de Datos</label>
+                        @Html.DropDownList("tabla", (SelectList)ViewBag.TablasSistema, new { @class = "w-full bg-[#070707] border border-white/10 p-3 rounded text-white focus:border-[#ba1414] outline-none transition-all" })
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-[#ba1414] uppercase mb-2 tracking-widest">Fecha Inicial</label>
+                        <input type="text" name="inicio" id="fechaInicio" value="@ViewBag.FechaSugerida" class="w-full bg-[#070707] border border-white/10 p-3 rounded text-white calendar-input" />
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-[#ba1414] uppercase mb-2 tracking-widest">Fecha Final</label>
+                        <input type="text" name="fin" id="fechaFin" value="@ViewBag.FechaSugerida" class="w-full bg-[#070707] border border-white/10 p-3 rounded text-white calendar-input" />
+                    </div>
+                </div>
+
+                <div class="mt-8 flex items-center gap-4">
+                    <button type="button" onclick="generarVistaPrevia()" id="btnGenerar" class="bg-white/5 border border-white/10 hover:border-[#ba1414] px-8 py-3 rounded text-xs font-bold uppercase transition-all hover:text-[#ba1414] active:scale-95">
+                        1. Generar Vista Previa
+                    </button>
+                    <p id="msgCargando" class="text-[10px] text-gray-500 italic hidden animate-pulse">Procesando datos del servidor...</p>
+                </div>
+            }
+        </div>
+
+        <div id="seccionDescarga" class="hidden animate-in slide-in-from-top duration-500">
+            <div class="bg-[#1a1a1a] border-t-2 border-[#ba1414] p-6 flex justify-between items-center rounded-t-lg">
+                <span class="text-[10px] font-bold uppercase tracking-tighter text-green-500">Vista previa lista para exportar</span>
+                <div class="flex gap-4">
+                    <button onclick="exportar('PDF')" class="bg-[#ba1414] hover:bg-[#961010] px-6 py-2 rounded text-[10px] font-bold uppercase transition-colors shadow-lg">Imprimir / PDF</button>
+                    <button onclick="exportar('Excel')" class="bg-[#1D6F42] hover:bg-[#155231] px-6 py-2 rounded text-[10px] font-bold uppercase transition-colors shadow-lg">Descargar Excel</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="previewContainer" class="bg-white rounded-b-lg hidden overflow-hidden shadow-2xl"></div>
+    </div>
+</main>
+
+@section scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/print-js/1.6.0/print.js"></script>
+
+    <!-- LIBRERÍA CHART.JS CARGADA EN LA VISTA PADRE -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        flatpickr(".calendar-input", { theme: "dark", dateFormat: "Y-m-d", allowInput: true });
+
+        function generarVistaPrevia() {
+            const form = $("#formReporte");
+            $("#btnGenerar").prop("disabled", true).addClass("opacity-50");
+            $("#msgCargando").removeClass("hidden");
+
+            $.ajax({
+                url: form.attr('action'),
+                type: 'POST',
+                data: form.serialize(),
+                success: function (responseHtml) {
+                    $("#previewContainer").html(responseHtml).fadeIn().removeClass('hidden');
+                    $("#seccionDescarga").removeClass('hidden');
+                    $('html, body').animate({ scrollTop: $("#seccionDescarga").offset().top - 20 }, 800);
+                },
+                error: function (xhr) { alert("Error: No se pudo conectar con el servidor."); },
+                complete: function () {
+                    $("#btnGenerar").prop("disabled", false).removeClass("opacity-50");
+                    $("#msgCargando").addClass("hidden");
+                }
+            });
+        }
+
+        function exportar(formato) {
+            if (formato === "Excel") {
+                $("#formatoSeleccionado").val("Excel");
+                $("#formReporte").submit();
+            } else {
+                printJS({
+                    printable: 'documento-sistema',
+                    type: 'html',
+                    targetStyles: ['*'],
+                    // OCULTA URL Y FECHA EN LOS BORDES
+                    style: '@@page { size: auto; margin: 0mm; } body { margin: 1cm; }',
+                    documentTitle: ''
+                });
+            }
+        }
+    </script>
+}

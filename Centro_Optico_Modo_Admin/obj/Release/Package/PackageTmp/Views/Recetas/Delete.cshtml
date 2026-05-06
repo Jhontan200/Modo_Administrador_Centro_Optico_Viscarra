@@ -1,0 +1,125 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Recetas
+
+@{
+    ViewBag.Title = "Eliminar Receta";
+    string labelStyle = "text-[10px] font-bold text-red-500 uppercase tracking-[0.15em] mb-1 block";
+    string dataBox = "bg-white/[0.03] border border-white/5 rounded-xl p-4";
+
+    // Obtener datos personales de la navegación
+    var datos = Model.Usuarios?.Datos_Personales?.FirstOrDefault();
+    string nombreCompleto = datos != null ? $"{datos.Nombres} {datos.ApellidoPaterno} {datos.ApellidoMaterno}" : "Sin datos personales";
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0" />
+
+<div class="min-h-screen bg-[#050505] text-white/90 font-sans antialiased py-12 px-6">
+    <div class="max-w-4xl mx-auto">
+
+        <div class="flex flex-col md:flex-row justify-between items-center mb-10 pb-8 border-b border-white/10">
+            <div class="flex items-center gap-5">
+                <div class="w-16 h-16 rounded-2xl bg-red-600/10 border border-red-600/50 flex items-center justify-center shadow-[0_0_30px_rgba(220,38,38,0.15)]">
+                    <span class="material-symbols-outlined text-red-600 text-3xl">delete_forever</span>
+                </div>
+                <div>
+                    <h1 class="text-4xl font-black tracking-tighter">¿Eliminar <span class="text-red-600">Receta</span>?</h1>
+                    <p class="text-sm text-white/40 font-medium">Confirme que desea dar de baja este registro médico.</p>
+                </div>
+            </div>
+
+            <a href="@Url.Action("Index")" class="mt-6 md:mt-0 flex items-center gap-2 px-5 py-3 rounded-xl border border-white/10 hover:bg-white hover:text-black transition-all text-xs font-bold uppercase tracking-widest group">
+                <span class="material-symbols-outlined text-sm transition-transform group-hover:-translate-x-1">arrow_back</span>
+                Volver al listado
+            </a>
+        </div>
+
+        <div class="bg-[#0f0f0f] border border-white/10 rounded-3xl overflow-hidden shadow-2xl">
+
+            <div class="p-8 border-b border-white/5 bg-gradient-to-r from-red-600/5 to-transparent">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <span class="@labelStyle">Paciente Identificado</span>
+                        <h2 class="text-2xl font-bold text-white uppercase tracking-tight">@nombreCompleto</h2>
+                        <p class="text-xs text-white/40 font-mono mt-1">Documento: @(datos?.CI ?? "No registrado")</p>
+                    </div>
+                    <div class="md:text-right">
+                        <span class="@labelStyle">Fecha de Emisión</span>
+                        <p class="text-2xl font-mono font-light tracking-widest">
+                            @(Model.FechaEmision.HasValue ? Model.FechaEmision.Value.ToString("dd/MM/yyyy") : "--/--/----")
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-8">
+                <h3 class="text-[11px] font-black uppercase tracking-[0.3em] text-white/20 mb-6 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm">analytics</span> Resumen de Graduación Visual
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <div class="space-y-4">
+                        <span class="text-[10px] font-bold text-white/30 tracking-widest uppercase">Ojo Derecho (OD)</span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="@dataBox text-center">
+                                <span class="text-[9px] text-red-500 font-bold block mb-1">ESF</span>
+                                <span class="text-xl font-light">@Model.OjoDerecho_Esfera</span>
+                            </div>
+                            <div class="@dataBox text-center">
+                                <span class="text-[9px] text-red-500 font-bold block mb-1">CIL</span>
+                                <span class="text-xl font-light">@Model.OjoDerecho_Cilindro</span>
+                            </div>
+                            <div class="@dataBox text-center">
+                                <span class="text-[9px] text-red-500 font-bold block mb-1">EJE</span>
+                                <span class="text-xl font-bold">@(Model.OjoDerecho_Eje ?? 0)°</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <span class="text-[10px] font-bold text-white/30 tracking-widest uppercase">Ojo Izquierdo (OI)</span>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="@dataBox text-center">
+                                <span class="text-[9px] text-white/40 font-bold block mb-1">ESF</span>
+                                <span class="text-xl font-light">@Model.OjoIzquierdo_Esfera</span>
+                            </div>
+                            <div class="@dataBox text-center">
+                                <span class="text-[9px] text-white/40 font-bold block mb-1">CIL</span>
+                                <span class="text-xl font-light">@Model.OjoIzquierdo_Cilindro</span>
+                            </div>
+                            <div class="@dataBox text-center">
+                                <span class="text-[9px] text-white/40 font-bold block mb-1">EJE</span>
+                                <span class="text-xl font-bold text-white/60">@(Model.OjoIzquierdo_Eje ?? 0)°</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 bg-black/40 rounded-2xl border border-white/5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-red-600">straighten</span>
+                        <span class="text-xs font-bold uppercase tracking-widest text-white/40">Distancia Pupilar (DP)</span>
+                    </div>
+                    <span class="text-3xl font-black text-white">@Model.DistanciaPupilar <small class="text-xs text-red-600 uppercase">mm</small></span>
+                </div>
+
+                @using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="mt-12 flex flex-col md:flex-row gap-4">
+                        <button type="submit" class="flex-grow py-5 bg-red-600 hover:bg-red-700 text-white font-black text-[11px] uppercase tracking-[0.2em] rounded-xl transition-all shadow-xl shadow-red-600/10 flex items-center justify-center gap-3 active:scale-[0.98]">
+                            <span class="material-symbols-outlined text-lg">delete_forever</span>
+                            Confirmar y eliminar permanentemente
+                        </button>
+
+                        <a href="@Url.Action("Index")" class="px-10 py-5 bg-white/5 border border-white/10 text-white font-bold text-[11px] uppercase tracking-widest rounded-xl hover:bg-white hover:text-black transition-all flex items-center justify-center">
+                            Cancelar
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <p class="text-center mt-10 text-[10px] font-bold text-white/10 uppercase tracking-[0.5em]">
+            Optometría Pro • Seguridad del Sistema
+        </p>
+    </div>
+</div>

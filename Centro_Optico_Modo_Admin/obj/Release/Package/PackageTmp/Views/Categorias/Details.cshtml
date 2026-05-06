@@ -1,0 +1,108 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Categorias
+
+@{
+    ViewBag.Title = "Detalles de Categoría";
+}
+
+@* Contenedor con fondo oscuro total *@
+<div class="min-h-screen bg-[#0a0a0a] p-4 lg:p-10 font-display animate-fade-in">
+
+    @* Header Section: Mismo estilo que Create/Edit *@
+    <div class="max-w-2xl mx-auto mb-8 flex items-center justify-between px-6">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="material-symbols-outlined text-primary text-sm">visibility</span>
+                <p class="text-[10px] text-white/40 font-black uppercase tracking-[0.3em]">Consulta de Registro</p>
+            </div>
+            <h2 class="text-3xl font-extrabold text-white tracking-tighter uppercase">Detalles</h2>
+        </div>
+
+        <a href="@Url.Action("Index")" class="size-12 flex items-center justify-center bg-white/5 hover:bg-primary/10 text-white/40 hover:text-primary rounded-2xl transition-all group no-underline shadow-lg">
+            <span class="material-symbols-outlined text-xl transition-transform group-hover:scale-110">close</span>
+        </a>
+    </div>
+
+    @* Card de Detalles: Redondeo Premium [2.5rem] *@
+    <div class="max-w-2xl mx-auto bg-[#121212] border border-white/10 rounded-[2.5rem] shadow-2xl overflow-hidden relative">
+
+        @* Barra de acento superior Roja (Color Primary) *@
+        <div class="h-1.5 w-full bg-primary opacity-80"></div>
+
+        <div class="p-10 lg:p-14 space-y-12">
+
+            @* Campo Activo Oculto *@
+            <div class="hidden">
+                @Html.DisplayFor(model => model.Activo)
+            </div>
+
+            @* Bloque Visual: Nombre *@
+            <div class="space-y-3">
+                <div class="flex items-center gap-3 ml-2 text-white/20">
+                    <span class="material-symbols-outlined text-sm">label</span>
+                    <label class="text-[10px] font-black uppercase tracking-[0.3em]">Identificador</label>
+                </div>
+                <div class="bg-[#0a0a0a] border border-white/5 rounded-3xl px-8 py-6 shadow-inner">
+                    <span class="text-2xl font-bold text-white uppercase tracking-tight">
+                        @Html.DisplayFor(model => model.Nombre)
+                    </span>
+                </div>
+            </div>
+
+            @* Bloque Visual: Descripción *@
+            <div class="space-y-3">
+                <div class="flex items-center gap-3 ml-2 text-white/20">
+                    <span class="material-symbols-outlined text-sm">subject</span>
+                    <label class="text-[10px] font-black uppercase tracking-[0.3em]">Detalles comerciales</label>
+                </div>
+                <div class="bg-[#0a0a0a] border border-white/5 rounded-[2rem] px-8 py-8 shadow-inner min-h-[150px]">
+                    <p class="text-white/60 font-medium leading-relaxed italic">
+                        @(string.IsNullOrEmpty(Model.Descripcion) ? "Sin descripción registrada" : Model.Descripcion)
+                    </p>
+                </div>
+            </div>
+
+            @* Footer de Acciones: Botones Lado a Lado con colores Primary y Dark *@
+            <div class="pt-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+
+                    @* Botón Ir a Editar (Color Primary) *@
+                    <a href="@Url.Action("Edit", new { id = Model.CategoriaID })" class="w-full bg-primary hover:bg-[#961010] text-white py-5 rounded-full font-black uppercase text-[10px] tracking-[0.3em] transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-2xl shadow-primary/20 flex items-center justify-center gap-3 no-underline group order-1 md:order-2">
+                        <span class="material-symbols-outlined text-xl group-hover:rotate-12 transition-transform">edit_square</span>
+                        Modificar
+                    </a>
+
+                    @* Botón Volver (Color Dark Surface) *@
+                    <a href="@Url.Action("Index")" class="w-full bg-white/5 hover:bg-white/10 text-white/40 hover:text-white py-5 rounded-full font-black uppercase text-[10px] tracking-[0.3em] transition-all flex items-center justify-center gap-3 no-underline border border-white/5 order-2 md:order-1">
+                        <span class="material-symbols-outlined text-lg">arrow_back</span>
+                        Regresar
+                    </a>
+
+                </div>
+
+                @* Decoración final *@
+                <div class="flex flex-col items-center mt-10">
+                    <div class="h-1 w-8 bg-white/5 rounded-full"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .animate-fade-in {
+        animation: fadeIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>

@@ -1,0 +1,69 @@
+﻿@model IEnumerable<Centro_Optico_Modo_Admin.Models.Pedidos>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Index</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.Fecha)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Total)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.EstadoPedido)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Activo)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Direcciones.Calle_Avenida)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Recetas.RecetaID)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Usuarios.Correo)
+        </th>
+        <th></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td>
+            @Html.DisplayFor(modelItem => item.Fecha)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Total)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.EstadoPedido)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Activo)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Direcciones.Calle_Avenida)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Recetas.RecetaID)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Usuarios.Correo)
+        </td>
+        <td>
+            @Html.ActionLink("Edit", "Edit", new { id=item.PedidoID }) |
+            @Html.ActionLink("Details", "Details", new { id=item.PedidoID }) |
+            @Html.ActionLink("Delete", "Delete", new { id=item.PedidoID })
+        </td>
+    </tr>
+}
+
+</table>

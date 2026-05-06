@@ -1,0 +1,66 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Direcciones
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>Direcciones</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.Calle_Avenida)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Calle_Avenida)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Numero_Puerta)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Numero_Puerta)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Referencia)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Referencia)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Activo)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Activo)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Usuarios.Correo)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Usuarios.Correo)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Zonas.Nombre)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Zonas.Nombre)
+        </dd>
+
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("Edit", "Edit", new { id = Model.DireccionID }) |
+    @Html.ActionLink("Back to List", "Index")
+</p>

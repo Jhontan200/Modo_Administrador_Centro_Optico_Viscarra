@@ -1,0 +1,92 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\HP\\Downloads\\Modo_Admin\\Centro_Optico_Modo_Admin\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{B99D517C-43E3-4644-B8CF-1F8FC99593DF}|Centro_Optico_Modo_Admin\\Centro_Optico_Modo_Admin.csproj|C:\\Users\\HP\\Downloads\\Modo_Admin\\Centro_Optico_Modo_Admin\\centro_optico_modo_admin\\scripts\\tailwind-config.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}",
+      "RelativeMoniker": "D:0:0:{B99D517C-43E3-4644-B8CF-1F8FC99593DF}|Centro_Optico_Modo_Admin\\Centro_Optico_Modo_Admin.csproj|solutionrelative:centro_optico_modo_admin\\scripts\\tailwind-config.js||{14D17961-FE51-464D-9111-C4AF11D7D99A}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B99D517C-43E3-4644-B8CF-1F8FC99593DF}|Centro_Optico_Modo_Admin\\Centro_Optico_Modo_Admin.csproj|c:\\users\\hp\\downloads\\modo_admin\\centro_optico_modo_admin\\centro_optico_modo_admin\\views\\ventas\\create.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B99D517C-43E3-4644-B8CF-1F8FC99593DF}|Centro_Optico_Modo_Admin\\Centro_Optico_Modo_Admin.csproj|solutionrelative:centro_optico_modo_admin\\views\\ventas\\create.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 218,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 141,
+          "SelectedChildIndex": 6,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3ae79031-e1bc-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{b1e99781-ab81-11d0-b683-00aa00a3ee26}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{aa2115a1-9712-457b-9047-dbb71ca2cdd2}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:2:0:{d212f56b-c48a-434c-a121-1c5d80b59b9f}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "tailwind-config.js",
+              "DocumentMoniker": "C:\\Users\\HP\\Downloads\\Modo_Admin\\Centro_Optico_Modo_Admin\\Centro_Optico_Modo_Admin\\Scripts\\tailwind-config.js",
+              "RelativeDocumentMoniker": "Centro_Optico_Modo_Admin\\Scripts\\tailwind-config.js",
+              "ToolTip": "C:\\Users\\HP\\Downloads\\Modo_Admin\\Centro_Optico_Modo_Admin\\Centro_Optico_Modo_Admin\\Scripts\\tailwind-config.js",
+              "RelativeToolTip": "Centro_Optico_Modo_Admin\\Scripts\\tailwind-config.js",
+              "ViewState": "AgIAAAcAAAAAAAAAAAAiwCIAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001646|",
+              "WhenOpened": "2026-05-04T07:24:46.354Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Create.cshtml",
+              "DocumentMoniker": "C:\\Users\\HP\\Downloads\\Modo_Admin\\Centro_Optico_Modo_Admin\\Centro_Optico_Modo_Admin\\Views\\Ventas\\Create.cshtml",
+              "RelativeDocumentMoniker": "Centro_Optico_Modo_Admin\\Views\\Ventas\\Create.cshtml",
+              "ToolTip": "C:\\Users\\HP\\Downloads\\Modo_Admin\\Centro_Optico_Modo_Admin\\Centro_Optico_Modo_Admin\\Views\\Ventas\\Create.cshtml",
+              "RelativeToolTip": "Centro_Optico_Modo_Admin\\Views\\Ventas\\Create.cshtml",
+              "ViewState": "AgIAAKgDAAAAAAAAAAAAALcDAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-05-04T06:59:28.987Z",
+              "EditorCaption": ""
+            }
+          ]
+        },
+        {
+          "DockedWidth": 361,
+          "SelectedChildIndex": -1,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{0ad07096-bba9-4900-a651-0598d26f6d24}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Gestion_VentasVM
+
+@{
+    ViewBag.Title = "Baja de Registro de Venta";
+    // Obtenemos los datos personales activos del cliente vinculado al pedido
+    var datosPersonales = Model.Pedido.Usuarios?.Datos_Personales?.FirstOrDefault(d => d.Activo == true);
+}
+
+@* Fondo principal en negro absoluto para coherencia visual *@
+<div class="min-h-screen p-4 md:p-10 font-display bg-[#050505] transition-colors duration-300">
+    <div class="max-w-6xl mx-auto">
+
+        @* --- BARRA DE ACCIONES SUPERIOR --- *@
+        <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-6">
+            <a href="@Url.Action("Index")" class="group flex items-center bg-[#0f0f0f] text-white/70 py-3 px-6 rounded-full shadow-md hover:bg-white hover:text-black transition-all border border-white/10">
+                <i class="fas fa-arrow-left mr-3"></i>
+                <span class="font-black text-[10px] uppercase tracking-widest">Cancelar y Volver</span>
+            </a>
+
+            <div class="flex gap-4">
+                <div class="bg-[#0f0f0f] px-6 py-2 rounded-full border border-white/10 shadow-sm">
+                    <span class="text-[10px] font-black uppercase tracking-tighter text-white/40">N° de Pedido:</span>
+                    <span class="ml-2 font-mono font-black text-red-500">#@Model.Pedido.PedidoID</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-[#0f0f0f] shadow-2xl rounded-3xl overflow-hidden border border-white/5">
+
+            @* --- ENCABEZADO: ROJO AGRESIVO PARA ADVERTENCIA DE ELIMINACIÓN --- *@
+            <div class="bg-red-600 p-10 text-white relative overflow-hidden">
+                @* Icono de basura gigante de fondo *@
+                <div class="absolute right-0 top-0 opacity-20 translate-x-1/4 -translate-y-1/4">
+                    <i class="fas fa-exclamation-triangle text-[15rem]"></i>
+                </div>
+
+                <div class="relative z-10 flex flex-col md:flex-row justify-between items-end gap-6">
+                    <div>
+                        <h2 class="text-white/80 text-[10px] font-black uppercase tracking-[0.4em] mb-2">Protocolo de Revocación</h2>
+                        <h1 class="text-4xl md:text-5xl font-black tracking-tighter uppercase">Anular <span class="text-black italic">Venta</span></h1>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="text-[10px] font-bold text-white/70 uppercase tracking-widest mb-1">Fecha de Registro Original</span>
+                        <p class="text-lg font-mono font-light">@(Model.Pedido.Fecha.HasValue ? Model.Pedido.Fecha.Value.ToString("dd/MM/yyyy • HH:mm") : "N/A")</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 md:p-12">
+                @* --- ADVERTENCIA TÉCNICA --- *@
+                <div class="mb-10 bg-red-600/10 border border-red-600/20 p-6 rounded-2xl flex items-center gap-6">
+                    <i class="fas fa-radiation text-red-600 text-3xl animate-pulse"></i>
+                    <div>
+                        <p class="text-red-500 font-black text-xs uppercase tracking-[0.2em]">Atención de Inventario</p>
+                        <p class="text-white/60 text-sm">Esta acción reintegrará automáticamente el stock de los productos al inventario y marcará el pedido como <span class="text-white font-bold">CANCELADO</span>.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-12">
+
+                    @* Columna Cliente *@
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-3 border-b border-white/5 pb-4">
+                            <i class="fas fa-user-circle text-2xl text-red-600"></i>
+                            <h3 class="font-black uppercase text-[11px] tracking-[0.2em] text-white/80">Titular de la Cuenta</h3>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="space-y-1">
+                                <label class="text-[9px] font-black text-red-500/60 uppercase tracking-widest">Nombre Completo</label>
+                                <p class="font-bold text-white uppercase text-sm">@Model.NombreClienteCompleto</p>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[9px] font-black text-red-500/60 uppercase tracking-widest">C.I. / Documento</label>
+                                <p class="font-mono text-white/70 text-sm">@Model.DocumentoIdentidad</p>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[9px] font-black text-red-500/60 uppercase tracking-widest">Teléfono</label>
+                                <p class="text-white/70 text-sm">@(datosPersonales?.Telefono ?? "No registrado")</p>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[9px] font-black text-red-500/60 uppercase tracking-widest">Correo</label>
+                                <p class="text-white/50 text-sm lowercase">@(Model.Pedido.Usuarios?.Correo ?? "N/A")</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Columna Geográfica *@
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-3 border-b border-white/5 pb-4">
+                            <i class="fas fa-map-marked-alt text-2xl text-red-600"></i>
+                            <h3 class="font-black uppercase text-[11px] tracking-[0.2em] text-white/80">Destino de Entrega</h3>
+                        </div>
+                        <div class="grid grid-cols-2 gap-y-4 gap-x-6 bg-black/40 p-6 rounded-2xl border border-white/5">
+                            <div>
+                                <label class="text-[9px] font-black text-white/30 uppercase tracking-widest block">Ubicación:</label>
+                                <p class="font-bold text-sm text-white/80">
+                                    @(Model.Direccion?.Zonas?.Localidades?.Municipios?.Departamentos?.Nombre ?? "N/D")
+                                </p>
+                            </div>
+                            <div>
+                                <label class="text-[9px] font-black text-white/30 uppercase tracking-widest block">Zona:</label>
+                                <p class="font-bold text-sm text-white/80">
+                                    @(Model.Direccion?.Zonas?.Nombre ?? "N/D")
+                                </p>
+                            </div>
+                            <div class="col-span-2 pt-3 border-t border-white/10">
+                                <label class="text-[9px] font-black text-red-500 uppercase tracking-widest block mb-1">Calle y N°:</label>
+                                <p class="font-black text-white uppercase text-sm">
+                                    @if (Model.Direccion != null)
+                                    {
+                                        <span>@Model.Direccion.Calle_Avenida #@Model.Direccion.Numero_Puerta</span>
+                                    }
+                                    else
+                                    {
+                                        <span>No asignada</span>
+                                    }
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* --- TABLA DE PRODUCTOS (MODO OSCURO) --- *@
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-red-600 w-1 h-6"></div>
+                        <h3 class="font-black uppercase text-[11px] tracking-[0.2em] text-white/80">Artículos a Devolver</h3>
+                    </div>
+                    <div class="overflow-hidden rounded-2xl border border-white/5">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/[0.03]">
+                                <tr class="text-[9px] font-black uppercase text-white/30 border-b border-white/5">
+                                    <th class="px-6 py-4 text-left tracking-widest">Descripción</th>
+                                    <th class="px-6 py-4 text-center tracking-widest">Cant.</th>
+                                    <th class="px-6 py-4 text-right tracking-widest">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5 text-white/70 font-mono">
+                                @foreach (var item in Model.Detalles)
+                                {
+                                    <tr class="hover:bg-red-600/5 transition-colors">
+                                        <td class="px-6 py-4 text-[11px] font-black uppercase">@(item.Productos?.Nombre ?? "Producto")</td>
+                                        <td class="px-6 py-4 text-center">@item.Cantidad</td>
+                                        <td class="px-6 py-4 text-right text-red-500 font-black">
+                                            $ @((item.Cantidad.Value * item.PrecioUnitario.Value).ToString("N2"))
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            @* --- FOOTER CON ACCIÓN CRÍTICA --- *@
+            <div class="bg-white/[0.02] p-10 flex flex-col md:flex-row justify-end items-center gap-8 border-t border-white/5">
+
+                <div class="text-right">
+                    <span class="text-[10px] font-black text-white/30 uppercase block mb-1">Monto Total Reversión</span>
+                    <span class="text-3xl font-black text-white font-mono tracking-tighter">$ @Model.Pedido.Total.ToString("N2")</span>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <a href="@Url.Action("Index")" class="font-black text-[10px] uppercase tracking-widest text-white/40 hover:text-white transition-colors">
+                        Descartar
+                    </a>
+
+                    @using (Html.BeginForm("Delete", "Ventas", new { id = Model.Pedido.PedidoID }, FormMethod.Post, new { @class = "m-0" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.Hidden("id", Model.Pedido.PedidoID)
+
+                        <button type="submit" class="group bg-red-600 hover:bg-red-700 text-white font-black py-4 px-10 rounded-full shadow-xl shadow-red-600/20 transition-all duration-300 flex items-center gap-3 transform hover:-translate-y-1">
+                            <i class="fas fa-trash-alt group-hover:shake"></i>
+                            <span class="uppercase tracking-widest text-[10px]">Ejecutar Eliminación</span>
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        @@keyframes shake {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            25% {
+                transform: rotate(8deg);
+            }
+
+            50% {
+                transform: rotate(-8deg);
+            }
+
+            75% {
+                transform: rotate(8deg);
+            }
+
+            100% {
+                transform: rotate(0deg);
+            }
+        }
+
+        .group:hover .group-hover\:shake {
+            animation: shake 0.2s infinite;
+        }
+    </style>
+}

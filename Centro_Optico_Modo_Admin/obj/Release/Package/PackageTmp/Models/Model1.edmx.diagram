@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="ee2fbfecc1fe4610aec62b776992865e" Name="Diagram1" ZoomLevel="40">
+        <EntityTypeShape EntityType="CentroOpticoModel.Categorias" Width="1.5" PointX="6" PointY="15.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Datos_Personales" Width="1.5" PointX="3" PointY="5.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Departamentos" Width="1.5" PointX="1.5" PointY="20.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Detalle_Pedido" Width="1.5" PointX="10.5" PointY="10.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Direcciones" Width="1.5" PointX="6" PointY="7.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Localidades" Width="1.5" PointX="1.5" PointY="1.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Metodos_Pago" Width="1.5" PointX="11.25" PointY="7.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Municipios" Width="1.5" PointX="1.5" PointY="17.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Pagos" Width="1.5" PointX="13.5" PointY="10" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Pedidos" Width="1.5" PointX="8.25" PointY="9.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Productos" Width="1.5" PointX="8.25" PointY="14.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Recetas" Width="1.5" PointX="3" PointY="12.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Usuarios" Width="1.5" PointX="0.75" PointY="7.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="CentroOpticoModel.Zonas" Width="1.5" PointX="3.75" PointY="1.5" IsExpanded="true" />
+        <AssociationConnector Association="CentroOpticoModel.FK_Productos_Categorias" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Datos_Per__Usuar__5CD6CB2B" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Municipio__Depar__6383C8BA" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Detalle_P__Pedid__00200768" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Detalle_P__Produ__01142BA1" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Direccion__Usuar__6EF57B66" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Direccion__ZonaI__6FE99F9F" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Pedidos__Direcci__7B5B524B" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Localidad__Munic__6754599E" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Zonas__Localidad__6B24EA82" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Pagos__MetodoPag__0C85DE4D" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Pagos__PedidoID__0B91BA14" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Pedidos__RecetaI__7C4F7684" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Pedidos__Usuario__7A672E12" ManuallyRouted="false" />
+        <AssociationConnector Association="CentroOpticoModel.FK__Recetas__Usuario__74AE54BC" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

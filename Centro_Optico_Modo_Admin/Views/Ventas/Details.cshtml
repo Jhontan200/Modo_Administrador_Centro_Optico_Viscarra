@@ -1,0 +1,335 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Gestion_VentasVM
+
+@{
+    ViewBag.Title = "Expediente de Venta";
+    var datosPersonales = Model.Pedido.Usuarios?.Datos_Personales?.FirstOrDefault();
+}
+
+@* Fondo principal en negro absoluto *@
+<div class="min-h-screen p-4 md:p-10 font-display bg-[#050505] transition-colors duration-300">
+    <div class="max-w-6xl mx-auto">
+
+        <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-6">
+            @* Botón volver: fondo oscuro, borde sutil, hover rojo *@
+            <a href="@Url.Action("Index")" class="group flex items-center bg-[#0f0f0f] text-white/70 py-3 px-6 rounded-full shadow-md hover:bg-red-600 hover:text-white transition-all border border-white/10">
+                <i class="fas fa-arrow-left mr-3"></i>
+                <span class="font-black text-[10px] uppercase tracking-widest">Volver al Listado</span>
+            </a>
+
+            <div class="flex gap-4">
+                <div class="bg-[#0f0f0f] px-6 py-2 rounded-full border border-white/10 shadow-sm">
+                    <span class="text-[10px] font-black uppercase tracking-tighter text-white/40">N° de Pedido:</span>
+                    <span class="ml-2 font-mono font-black text-red-500">#@Model.Pedido.PedidoID</span>
+                </div>
+            </div>
+        </div>
+
+        @* Contenedor principal: fondo gris casi negro, borde técnico *@
+        <div class="bg-[#0f0f0f] shadow-2xl rounded-3xl overflow-hidden border border-white/5">
+
+            @* Header de Factura: Fondo negro con acento lateral rojo *@
+            <div class="bg-black p-10 text-white relative overflow-hidden border-b border-red-600/30">
+                @* Icono de fondo con opacidad baja *@
+                <div class="absolute right-0 top-0 opacity-5 translate-x-1/4 -translate-y-1/4 text-red-600">
+                    <i class="fas fa-file-invoice-dollar text-[15rem]"></i>
+                </div>
+
+                <div class="relative z-10 flex flex-col md:flex-row justify-between items-end gap-6">
+                    <div>
+                        <h2 class="text-red-500 text-[10px] font-black uppercase tracking-[0.4em] mb-2">Módulo de Gestión Comercial</h2>
+                        <h1 class="text-4xl md:text-5xl font-black tracking-tighter uppercase">Facturación <span class="text-red-600 italic">Digital</span></h1>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <span class="text-[10px] font-bold text-white/40 uppercase tracking-widest mb-1">Fecha de Registro</span>
+                        <p class="text-lg font-mono font-light tracking-widest text-white/90">@(Model.Pedido.Fecha.HasValue ? Model.Pedido.Fecha.Value.ToString("dd/MM/yyyy • HH:mm") : "N/A")</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 md:p-12">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-12">
+                    @* Sección Cliente *@
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-3 border-b border-white/5 pb-4">
+                            <i class="fas fa-user-circle text-2xl text-red-600"></i>
+                            <h3 class="font-black uppercase text-[11px] tracking-[0.2em] text-white/80">Información del Cliente</h3>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="space-y-1">
+                                <label class="text-[9px] font-black text-red-500/60 uppercase tracking-widest">Nombre Completo</label>
+                                <p class="font-bold text-white uppercase text-sm">@Model.NombreClienteCompleto</p>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[9px] font-black text-red-500/60 uppercase tracking-widest">C.I. / Documento</label>
+                                <p class="font-mono text-white/70 text-sm">@Model.DocumentoIdentidad</p>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[9px] font-black text-red-500/60 uppercase tracking-widest">Teléfono de Contacto</label>
+                                <p class="text-white/70 text-sm">@(datosPersonales?.Telefono ?? "No registrado")</p>
+                            </div>
+                            <div class="space-y-1">
+                                <label class="text-[9px] font-black text-red-500/60 uppercase tracking-widest">Correo Electrónico</label>
+                                <p class="text-white/50 text-sm lowercase">@(Model.Pedido.Usuarios?.Correo ?? "N/A")</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Sección Ubicación *@
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-3 border-b border-white/5 pb-4">
+                            <i class="fas fa-map-marked-alt text-2xl text-red-600"></i>
+                            <h3 class="font-black uppercase text-[11px] tracking-[0.2em] text-white/80">Desglose Geográfico</h3>
+                        </div>
+                        <div class="grid grid-cols-2 gap-y-4 gap-x-6 bg-black/40 p-6 rounded-2xl border border-white/5">
+                            <div>
+                                <label class="text-[9px] font-black text-white/30 uppercase tracking-widest block">Departamento:</label>
+                                <p class="font-bold text-sm text-white/80">@Model.Direccion.Zonas.Localidades.Municipios.Departamentos.Nombre</p>
+                            </div>
+                            <div>
+                                <label class="text-[9px] font-black text-white/30 uppercase tracking-widest block">Municipio:</label>
+                                <p class="font-bold text-sm text-white/80">@Model.Direccion.Zonas.Localidades.Municipios.Nombre</p>
+                            </div>
+                            <div class="col-span-2 pt-3 border-t border-white/10">
+                                <label class="text-[9px] font-black text-red-500 uppercase tracking-widest block mb-1">Dirección Específica:</label>
+                                <p class="font-black text-white uppercase text-sm">@Model.Direccion.Calle_Avenida #@Model.Direccion.Numero_Puerta</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @* Cards de Estados *@
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <div class="bg-white/[0.02] p-6 rounded-2xl border border-white/5">
+                        <span class="text-[9px] font-black text-white/30 uppercase block mb-4">Estado Logístico</span>
+                        <div class="flex items-center gap-4">
+                            <div class="w-1 h-10 bg-red-600 rounded-full"></div>
+                            <p class="text-2xl font-black text-white uppercase tracking-tighter">@Model.Pedido.EstadoPedido</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/[0.02] p-6 rounded-2xl border border-white/5">
+                        <span class="text-[9px] font-black text-white/30 uppercase block mb-4">Estado del Pago</span>
+                        <div class="flex items-center gap-4">
+                            @{
+                                var esPagado = Model.Pago?.EstadoPago == "COMPLETADO" || Model.Pago?.EstadoPago == "PAGADO";
+                                var pagoColor = esPagado ? "text-emerald-500" : "text-amber-500";
+                                var barraColor = esPagado ? "bg-emerald-500" : "bg-amber-500";
+                            }
+                            <div class="w-1 h-10 @barraColor rounded-full"></div>
+                            <div>
+                                <p class="text-2xl font-black @pagoColor uppercase tracking-tighter">@(Model.Pago?.EstadoPago ?? "PENDIENTE")</p>
+                                <p class="text-[9px] font-bold text-white/40 uppercase">MÉTODO: @(Model.Pago?.Metodos_Pago?.Nombre ?? "A DEFINIR")</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Card Total: Fondo rojo sólido para máxima jerarquía *@
+                    <div class="bg-red-600 p-6 rounded-2xl shadow-xl shadow-red-600/10">
+                        <span class="text-[9px] font-black text-white/60 uppercase block mb-2 text-center">Total a Liquidar</span>
+                        <div class="text-center">
+                            <span class="text-4xl font-black text-white font-mono tracking-tighter">$ @Model.Pedido.Total.ToString("N2")</span>
+                        </div>
+                    </div>
+                </div>
+
+                @* Tabla de Artículos *@
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-red-600 w-1 h-6"></div>
+                        <h3 class="font-black uppercase text-[11px] tracking-[0.2em] text-white/80">Resumen de Artículos</h3>
+                    </div>
+                    <div class="overflow-hidden rounded-2xl border border-white/5">
+                        <table class="w-full text-sm">
+                            <thead class="bg-white/[0.03]">
+                                <tr class="text-[9px] font-black uppercase text-white/30 border-b border-white/5">
+                                    <th class="px-6 py-4 text-left tracking-widest">Descripción</th>
+                                    <th class="px-6 py-4 text-center tracking-widest">Cant.</th>
+                                    <th class="px-6 py-4 text-right tracking-widest">Precio</th>
+                                    <th class="px-6 py-4 text-right tracking-widest">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                @foreach (var item in Model.Detalles)
+                                {
+                                    <tr class="hover:bg-white/[0.02] transition-colors">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center gap-4">
+                                                <div class="w-14 h-14 rounded-lg bg-black border border-white/10 flex items-center justify-center overflow-hidden shadow-sm">
+                                                    @if (!string.IsNullOrEmpty(item.Productos?.ImagenUrl))
+                                                    {
+                                                        <img src="@item.Productos.ImagenUrl" class="w-full h-full object-cover opacity-80" alt="@item.Productos.Nombre" />
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="fas fa-image text-white/10 text-xl"></i>
+                                                    }
+                                                </div>
+                                                <div>
+                                                    <p class="font-black text-white/80 uppercase text-[11px]">@item.Productos.Nombre</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-center font-mono text-white/70">@item.Cantidad</td>
+                                        @* Línea 173 corregida *@
+                                        <td class="px-6 py-4 text-right text-white/40 font-mono">
+                                            $ @((item.PrecioUnitario ?? 0).ToString("N2"))
+                                        </td>
+
+                                        @* Línea 174 corregida *@
+                                        <td class="px-6 py-4 text-right font-black text-red-500 font-mono">
+                                            $ @(((decimal)(item.Cantidad * (item.PrecioUnitario ?? 0))).ToString("N2"))
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            @* Footer: Añadimos el botón de imprimir *@
+            <div class="bg-white/[0.02] p-10 flex justify-end gap-4 border-t border-white/5">
+                <a href="@Url.Action("Index")" class="bg-transparent hover:bg-white/5 text-white/50 border border-white/10 px-8 py-3 rounded-full font-black text-[10px] uppercase tracking-widest transition-all flex items-center gap-2">
+                    <i class="fas fa-arrow-left text-xs"></i> Volver al Listado
+                </a>
+
+                @* BOTÓN NUEVO *@
+                <button type="button" onclick="imprimirFactura()" class="bg-white text-black hover:bg-gray-200 px-8 py-3 rounded-full font-black text-[10px] uppercase tracking-widest transition-all shadow-lg flex items-center gap-2">
+                    <i class="fas fa-print text-xs"></i> Imprimir Comprobante
+                </button>
+
+                <a href="@Url.Action("Edit", new { id = Model.Pedido.PedidoID })" class="bg-red-600 hover:bg-red-700 text-white px-10 py-3 rounded-full font-black text-[10px] uppercase tracking-widest transition-all shadow-lg shadow-red-600/20 flex items-center gap-2">
+                    <i class="fas fa-edit text-xs"></i> Editar Expediente
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+@* Elementos ocultos para la impresión *@
+<div id="ticketImpresion" style="display:none;">
+    <span id="printNombre">@Model.NombreClienteCompleto</span>
+    <span id="printFecha">@(Model.Pedido.Fecha?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</span>
+    <span id="printDireccion">@Model.Direccion.Calle_Avenida #@Model.Direccion.Numero_Puerta, @Model.Direccion.Zonas.Nombre</span>
+    <span id="printMetodo">@(Model.Pago?.Metodos_Pago?.Nombre ?? "EFECTIVO")</span>
+    <span id="printTotal">@Model.Pedido.Total.ToString("N2")</span>
+
+    <table id="tablaProductosPrint">
+        @foreach (var item in Model.Detalles)
+        {
+            <tr>
+                <td>@item.Productos.Nombre</td>
+                <td>@item.Cantidad</td>
+                <td>@((item.PrecioUnitario ?? 0).ToString("N2"))</td>
+                <td>@(((decimal)(item.Cantidad * (item.PrecioUnitario ?? 0))).ToString("N2"))</td>
+            </tr>
+        }
+    </table>
+</div>
+@section Scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <script>
+       function imprimirFactura() {
+    // 1. Capturamos los datos directamente del modelo o de la vista
+    const cliente = "@Model.NombreClienteCompleto";
+    const fecha = "@(Model.Pedido.Fecha?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")";
+    const direccion = "@Model.Direccion.Calle_Avenida #@Model.Direccion.Numero_Puerta, @Model.Direccion.Zonas.Nombre".toUpperCase();
+    const metodoPagoTexto = "@(Model.Pago?.Metodos_Pago?.Nombre ?? "EFECTIVO")";
+    const totalVenta = "@Model.Pedido.Total.ToString("N2")";
+
+    // 2. Construcción de la URL del logo
+    const logoUrl = window.location.origin + "/Content/images/logo.png";
+
+    // 3. Generar las filas de la tabla procesando los detalles del modelo
+    let tablaProductos = "";
+    @foreach (var item in Model.Detalles) {
+        <text>
+        tablaProductos += `
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 10px; text-align: left;">@item.Productos.Nombre</td>
+            <td style="padding: 10px; text-align: center;">@item.Cantidad</td>
+            <td style="padding: 10px; text-align: right;">$ @((item.PrecioUnitario ?? 0).ToString("N2"))</td>
+            <td style="padding: 10px; text-align: right; font-weight: bold;">$ @(((decimal)(item.Cantidad * (item.PrecioUnitario ?? 0))).ToString("N2"))</td>
+        </tr>`;
+        </text>
+    }
+
+    // 4. Estructura del documento (idéntica a tu método generarFactura)
+    const contenidoFactura = `
+<html>
+    <head>
+        <title>Comprobante de Venta - Centro Óptico</title>
+        <style>
+            @@page { size: auto; margin: 0mm; }
+            @@media print {
+                body { margin: 1.5cm; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            }
+            body { font-family: 'Segoe UI', Arial, sans-serif; color: #333; }
+            .container { width: 700px; margin: auto; padding: 20px; }
+            .header { text-align: center; border-bottom: 3px solid #ba1414; padding-bottom: 15px; margin-bottom: 20px; }
+            .logo { height: 60px; margin-bottom: 10px; }
+            .header h1 { color: #ba1414; margin: 0; font-size: 28px; }
+            .table-products { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            .table-products th { background-color: #ba1414 !important; color: white !important; padding: 10px; text-align: left; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <img id="imgLogo" src="${logoUrl}" class="logo" alt="CENTRO OPTICO" />
+                <p>Comprobante de Venta Original</p>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <p><strong>Cliente:</strong> ${cliente} | <strong>Fecha:</strong> ${fecha}</p>
+                <p><strong>Dirección:</strong> ${direccion}</p>
+                <p><strong>Pago:</strong> ${metodoPagoTexto}</p>
+            </div>
+
+            <table class="table-products">
+                <thead>
+                    <tr>
+                        <th>Descripción</th>
+                        <th style="text-align:center;">Cant.</th>
+                        <th style="text-align:right;">P. Unit</th>
+                        <th style="text-align:right;">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>${tablaProductos}</tbody>
+            </table>
+
+            <div style="text-align: right; margin-top: 30px; border-top: 2px solid #ba1414;">
+                <h2 style="color: #ba1414;">Total: $ ${totalVenta}</h2>
+            </div>
+        </div>
+
+        <script>
+            window.onload = function() {
+                const img = document.getElementById('imgLogo');
+                if (img.complete) {
+                    imprimir();
+                } else {
+                    img.onload = imprimir;
+                    img.onerror = imprimir;
+                }
+            };
+
+            function imprimir() {
+                setTimeout(() => {
+                    window.print();
+                    window.close();
+                }, 500);
+            }
+        <\/script>
+    </body>
+</html>`;
+
+    const win = window.open('', '_blank');
+    if (win) {
+        win.document.write(contenidoFactura);
+        win.document.close();
+    }
+        }
+
+    </script>
+}

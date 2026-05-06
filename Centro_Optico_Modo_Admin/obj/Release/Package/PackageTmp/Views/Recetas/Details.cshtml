@@ -1,0 +1,236 @@
+﻿@model Centro_Optico_Modo_Admin.Models.RecetaDetalleVM
+
+@{
+    ViewBag.Title = "Detalle de Receta";
+    // Estilos de Interfaz Profesional
+    string cardBase = "bg-[#0f0f0f] border border-white/10 rounded-2xl p-6 transition-all hover:border-white/20";
+    string labelStyle = "text-[10px] font-bold text-red-500 uppercase tracking-[0.15em] mb-1 block";
+}
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0" />
+
+<div class="min-h-screen bg-[#050505] text-white/90 font-sans antialiased py-12 px-6">
+    <div class="max-w-6xl mx-auto">
+
+        <div class="flex flex-col md:flex-row justify-between items-end mb-12 pb-8 border-b border-white/5">
+            <div class="space-y-2">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
+                    <span class="text-[11px] font-black uppercase tracking-[0.3em] text-white/40">Sistema de Registro Clínico</span>
+                </div>
+                <h1 class="text-6xl font-black tracking-tighter text-white">
+                    Receta <span class="text-red-600">#@Model.Receta.RecetaID</span>
+                </h1>
+            </div>
+
+            <div class="flex items-center gap-8 mt-6 md:mt-0">
+                <div class="text-right">
+                    <span class="@labelStyle">Fecha de Emisión</span>
+                    <span class="text-2xl font-mono font-light tracking-widest text-white">
+                        @(Model.Receta.FechaEmision.HasValue ? Model.Receta.FechaEmision.Value.ToString("dd/MM/yyyy") : "--/--/----")
+                    </span>
+                </div>
+
+                <a href="@Url.Action("Index")" class="flex items-center gap-3 px-5 py-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white hover:text-black transition-all group">
+                    <span class="material-symbols-outlined transition-transform group-hover:-translate-x-1">arrow_back</span>
+                    <span class="text-xs font-bold uppercase tracking-widest">Volver al listado</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <div class="lg:col-span-4 space-y-4">
+                <div class="@cardBase bg-gradient-to-b from-white/[0.03] to-transparent">
+                    <h3 class="text-xs font-bold text-white/20 uppercase tracking-[0.2em] mb-6 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-sm">contact_page</span> Datos del Paciente
+                    </h3>
+
+                    <div class="space-y-6">
+                        <div>
+                            <span class="@labelStyle">Nombre Completo</span>
+                            <p class="text-xl font-bold">@Model.NombreCompleto</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <span class="@labelStyle">Cédula de Identidad</span>
+                                <p class="font-mono text-white/70">@Model.CI</p>
+                            </div>
+                            <div>
+                                <span class="@labelStyle">Teléfono</span>
+                                <p class="text-white/70">@(Model.Receta.Usuarios?.Datos_Personales?.FirstOrDefault()?.Telefono ?? "No registrado")</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <span class="@labelStyle">Correo Electrónico</span>
+                            <p class="text-sm text-white/50 underline decoration-red-600/30 underline-offset-4">@Model.Receta.Usuarios.Correo</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="px-4 py-3 rounded-xl border border-red-900/20 bg-red-900/5 flex items-center gap-3">
+                    <span class="material-symbols-outlined text-red-600 text-sm">verified_user</span>
+                    <span class="text-[10px] uppercase font-bold tracking-widest text-red-500/80">Documento Oficial Verificado</span>
+                </div>
+            </div>
+
+            <div class="lg:col-span-8 space-y-6">
+                <div class="bg-white/[0.02] border border-white/10 rounded-3xl p-8 backdrop-blur-md">
+
+                    <div class="flex items-center justify-between mb-12">
+                        <div class="flex items-center gap-4">
+                            <div class="w-10 h-10 bg-white text-black rounded-lg flex items-center justify-center font-black">RX</div>
+                            <h3 class="text-lg font-bold tracking-tight uppercase">Análisis de Graduación Visual</h3>
+                        </div>
+                        <div class="h-[1px] flex-grow mx-8 bg-white/5"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                        <div class="space-y-4">
+                            <span class="text-[10px] font-black text-white/30 tracking-[0.3em] uppercase">Ojo Derecho (OD)</span>
+                            <div class="grid grid-cols-3 gap-2 bg-black/40 p-4 rounded-2xl border border-white/5">
+                                <div class="text-center">
+                                    <span class="text-[9px] text-red-500 font-bold block">ESF</span>
+                                    <span class="text-2xl font-light">@Model.Receta.OjoDerecho_Esfera</span>
+                                </div>
+                                <div class="text-center border-x border-white/10">
+                                    <span class="text-[9px] text-red-500 font-bold block">CIL</span>
+                                    <span class="text-2xl font-light">@Model.Receta.OjoDerecho_Cilindro</span>
+                                </div>
+                                <div class="text-center">
+                                    <span class="text-[9px] text-red-500 font-bold block">EJE</span>
+                                    <span class="text-2xl font-bold text-white">@(Model.Receta.OjoDerecho_Eje ?? 0)°</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <span class="text-[10px] font-black text-white/30 tracking-[0.3em] uppercase">Ojo Izquierdo (OI)</span>
+                            <div class="grid grid-cols-3 gap-2 bg-black/40 p-4 rounded-2xl border border-white/5">
+                                <div class="text-center">
+                                    <span class="text-[9px] text-white/40 font-bold block">ESF</span>
+                                    <span class="text-2xl font-light">@Model.Receta.OjoIzquierdo_Esfera</span>
+                                </div>
+                                <div class="text-center border-x border-white/10">
+                                    <span class="text-[9px] text-white/40 font-bold block">CIL</span>
+                                    <span class="text-2xl font-light">@Model.Receta.OjoIzquierdo_Cilindro</span>
+                                </div>
+                                <div class="text-center">
+                                    <span class="text-[9px] text-white/40 font-bold block">EJE</span>
+                                    <span class="text-2xl font-bold text-white/60">@(Model.Receta.OjoIzquierdo_Eje ?? 0)°</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-12 flex items-center justify-between border-t border-white/5 pt-8">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-red-600">straighten</span>
+                            <span class="text-sm font-bold uppercase tracking-widest text-white/40">Distancia Pupilar (DP)</span>
+                        </div>
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-5xl font-black text-white">@Model.Receta.DistanciaPupilar</span>
+                            <span class="text-sm font-bold text-red-600">mm</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 mt-12">
+                        <button onclick="imprimirReceta()" class="flex-grow md:flex-none px-12 py-5 bg-white text-black font-black text-[10px] uppercase tracking-[0.2em] rounded-xl hover:bg-red-600 hover:text-white transition-all shadow-2xl flex items-center justify-center gap-3">
+                            <span class="material-symbols-outlined text-lg">print</span>
+                            Imprimir Receta
+                        </button>
+                        <a href="@Url.Action("Edit", new { id = Model.Receta.RecetaID })" class="px-8 py-5 border border-white/10 rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-white/5 transition-all flex items-center">
+                            Modificar Datos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="print-template" class="hidden">
+    <div style="font-family: 'Arial', sans-serif; padding: 40px; color: #000; background: #fff;">
+        <table style="width: 100%; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 30px;">
+            <tr>
+                <td>
+                    <img src="@Url.Content("~/Content/images/logo.png")" style="height: 50px;" />
+                </td>
+                <td style="text-align: right; vertical-align: bottom;">
+                    <h1 style="margin: 0; font-size: 18px;">RECETA MÉDICA OFICIAL</h1>
+                    <p style="margin: 0; font-size: 12px; color: #666;">Folio: #@Model.Receta.RecetaID | Fecha: @(Model.Receta.FechaEmision.HasValue ? Model.Receta.FechaEmision.Value.ToString("dd/MM/yyyy") : "")</p>
+                </td>
+            </tr>
+        </table>
+
+        <table style="width: 100%; background: #f2f2f2; padding: 15px; margin-bottom: 30px;">
+            <tr>
+                <td style="width: 50%;">
+                    <small style="text-transform: uppercase; font-size: 9px; color: #666;">Paciente</small><br />
+                    <strong style="font-size: 16px;">@Model.NombreCompleto</strong>
+                </td>
+                <td>
+                    <small style="text-transform: uppercase; font-size: 9px; color: #666;">Cédula</small><br />
+                    <strong style="font-size: 16px;">@Model.CI</strong>
+                </td>
+            </tr>
+        </table>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 40px; text-align: center; border: 1px solid #000;">
+            <thead>
+                <tr style="background: #000; color: #fff;">
+                    <th style="padding: 10px; text-align: left; font-size: 10px;">REFERENCIA</th>
+                    <th style="padding: 10px; font-size: 10px;">ESFERA (ESF)</th>
+                    <th style="padding: 10px; font-size: 10px;">CILINDRO (CIL)</th>
+                    <th style="padding: 10px; font-size: 10px;">EJE (EJE)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="border-bottom: 1px solid #000;">
+                    <td style="padding: 15px; text-align: left; font-weight: bold;">OJO DERECHO</td>
+                    <td style="font-size: 18px;">@Model.Receta.OjoDerecho_Esfera</td>
+                    <td style="font-size: 18px;">@Model.Receta.OjoDerecho_Cilindro</td>
+                    <td style="font-size: 18px;">@Model.Receta.OjoDerecho_Eje°</td>
+                </tr>
+                <tr>
+                    <td style="padding: 15px; text-align: left; font-weight: bold;">OJO IZQUIERDO</td>
+                    <td style="font-size: 18px;">@Model.Receta.OjoIzquierdo_Esfera</td>
+                    <td style="font-size: 18px;">@Model.Receta.OjoIzquierdo_Cilindro</td>
+                    <td style="font-size: 18px;">@Model.Receta.OjoIzquierdo_Eje°</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div style="margin-bottom: 60px;">
+            <small style="font-size: 10px; color: #666;">DISTANCIA PUPILAR (DP)</small><br />
+            <span style="font-size: 24px; font-weight: bold;">@Model.Receta.DistanciaPupilar mm</span>
+        </div>
+
+        <table style="width: 100%; margin-top: 50px;">
+            <tr>
+                <td style="width: 60%;"></td>
+                <td style="text-align: center; border-top: 1px solid #000; padding-top: 10px;">
+                    <small style="font-size: 10px; font-weight: bold;">FIRMA DEL ESPECIALISTA</small>
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<script>
+    function imprimirReceta() {
+        const vent = window.open('', '_blank');
+        const content = document.getElementById('print-template').innerHTML;
+        vent.document.write(`
+            <html>
+                <head><title>Imprimir Receta</title></head>
+                <body onload="window.print();window.close()">
+                    ${content}
+                </body>
+            </html>
+        `);
+        vent.document.close();
+    }
+</script>

@@ -1,0 +1,132 @@
+﻿@model IEnumerable<dynamic>
+
+<div id="documento-sistema" class="p-10 bg-white text-black">
+    <style>
+        #documento-sistema {
+            width: 100%;
+            max-width: 210mm;
+            margin: auto;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .header-report {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid #ba1414;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+            margin-top: 20px;
+        }
+
+            .report-table th, .report-table td {
+                border: 1px solid #e2e8f0;
+                padding: 10px;
+                font-size: 11px;
+                text-align: left;
+                word-wrap: break-word;
+            }
+
+            .report-table th {
+                background-color: #f8fafc;
+                color: #1e293b;
+                font-weight: bold;
+                text-transform: uppercase;
+            }
+
+        .chart-box {
+            width: 100%;
+            height: 300px;
+            margin-bottom: 30px;
+            background-color: #fff;
+        }
+    </style>
+
+    <div class="header-report">
+        <div>
+            <h1 style="font-size: 28px; font-weight: 800; margin:0; color: #000;">CENTRO <span style="color:#ba1414;">ÓPTICO</span></h1>
+            <p style="font-size: 10px; color: #64748b; letter-spacing: 3px; font-weight: bold; text-transform: uppercase;">Reporte de Gestión Administrativa</p>
+        </div>
+        <div style="text-align: right;">
+            <h2 style="font-size: 20px; margin:0; color: #1e293b; text-transform: uppercase;">@ViewBag.NombreTabla</h2>
+            <p style="font-size: 11px; color: #94a3b8; margin: 2px 0;">Rango: @ViewBag.RangoFechas</p>
+            <p style="font-size: 10px; color: #cbd5e1;">Emisión: @DateTime.Now.ToString("g")</p>
+        </div>
+    </div>
+
+    <!-- GRÁFICO GENERADO DINÁMICAMENTE -->
+    <div class="chart-box">
+        <canvas id="canvasReporteDinamico"></canvas>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        var properties = Model.First().GetType().GetProperties();
+        <table class="report-table">
+            <thead>
+                <tr>
+                    @foreach (var prop in properties)
+                    {
+                        <th>@prop.Name</th>
+}
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        @foreach (var prop in properties)
+                        {
+                            <td>@prop.GetValue(item, null)</td>
+}
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p style="text-align:center; padding: 40px; color: #64748b; font-style: italic;">No hay registros para este periodo.</p>
+    }
+
+    <div style="margin-top: 40px; border-top: 1px solid #f1f5f9; padding-top: 10px; font-size: 9px; color: #94a3b8; font-style: italic; text-align: right;">
+        Este documento es un reporte oficial del sistema.
+    </div>
+
+    <script>
+        // Timeout para asegurar que el DOM se procesó tras el AJAX
+        setTimeout(function() {
+            if (typeof Chart !== 'undefined') {
+                var ctx = document.getElementById('canvasReporteDinamico').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: @Html.Raw(Json.Encode(ViewBag.Etiquetas)),
+                        datasets: [{
+                            label: 'Consolidado: @ViewBag.NombreTabla',
+                            data: @Html.Raw(Json.Encode(ViewBag.Valores)),
+                            backgroundColor: '#ba1414',
+                            borderColor: '#961010',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: false,
+                        scales: {
+                            y: { beginAtZero: true, grid: { display: false } },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }, 300);
+    </script>
+</div>

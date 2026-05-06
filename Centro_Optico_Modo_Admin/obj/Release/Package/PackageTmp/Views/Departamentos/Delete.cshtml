@@ -1,0 +1,82 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Departamentos
+
+@{
+    ViewBag.Title = "Eliminar Departamento";
+}
+
+<div class="max-w-3xl mx-auto pt-16 pb-20 px-6 font-display">
+    @* Tarjeta Principal - Fondo Negro Sólido *@
+    <div class="bg-[#070707] rounded-lg border border-white/10 shadow-[0_20px_40px_rgba(0,0,0,0.5)] overflow-hidden">
+
+        @* Encabezado - Rojo Intenso con gradiente *@
+        <div class="bg-[#ba1414] px-10 py-8 relative">
+            <div class="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent"></div>
+
+            <div class="relative flex items-center gap-6">
+                @* Icono de eliminación en contenedor de cristal brillante *@
+                <div class="size-16 rounded-lg bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-sm">
+                    <span class="material-symbols-outlined text-white text-3xl">delete_sweep</span>
+                </div>
+
+                <div class="flex flex-col">
+                    <span class="text-[9px] font-bold text-white/70 uppercase tracking-[0.4em] mb-1">Procedimiento de Salida</span>
+                    <h1 class="text-2xl font-extrabold text-white uppercase tracking-tight">
+                        Eliminar Departamento
+                    </h1>
+                </div>
+            </div>
+        </div>
+
+        @* Cuerpo de Información *@
+        <div class="p-10">
+            @* Banner de Advertencia - Rojo sobre Negro *@
+            <div class="bg-white/5 border-l-4 border-[#ba1414] p-5 mb-10 rounded-r-lg">
+                <div class="flex items-start gap-3">
+                    <span class="material-symbols-outlined text-[#ba1414] mt-0.5">warning</span>
+                    <div>
+                        <p class="text-[11px] font-black text-[#ba1414] uppercase tracking-widest mb-1">Confirmación Requerida</p>
+                        <p class="text-xs text-white font-medium">
+                            ¿Está seguro de que desea eliminar este departamento? Esta acción no se puede deshacer.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-y-10">
+                @* Campo Departamento (Destacado en Blanco/Rojo) *@
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="material-symbols-outlined text-[#ba1414] text-base">map</span>
+                        <span class="text-[10px] font-black text-white/50 uppercase tracking-widest">Nombre del Departamento a borrar</span>
+                    </div>
+                    <div class="h-px w-full bg-white/10 mb-2"></div>
+                    <p class="text-2xl font-black text-white uppercase tracking-tight">
+                        @Html.DisplayFor(model => model.Nombre)
+                    </p>
+                </div>
+            </div>
+
+            @* Formulario de Acción *@
+            @using (Html.BeginForm("Delete", "Departamentos", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @Html.HiddenFor(model => model.DepartamentoID)
+
+                <div class="mt-16 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
+
+                    @* Botón Volver - Blanco sólido (no opaco) *@
+                    <a href="@Url.Action("Index", "Departamentos")" class="group flex items-center gap-2.5 text-white hover:text-[#ba1414] transition-all no-underline">
+                        <span class="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                        <span class="text-[10px] font-bold uppercase tracking-[0.2em]">Volver al Listado</span>
+                    </a>
+
+                    @* Botón Confirmar - Rojo Brillante con Glow *@
+                    <button type="submit" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#ba1414] hover:bg-[#d91616] text-white px-10 py-3.5 rounded-lg font-bold shadow-[0_0_20px_rgba(186,20,20,0.4)] hover:shadow-[0_0_30px_rgba(186,20,20,0.6)] transition-all hover:scale-[1.02] no-underline text-[11px] uppercase tracking-widest active:scale-95">
+                        <span class="material-symbols-outlined text-lg">delete_forever</span>
+                        Confirmar Eliminación
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>

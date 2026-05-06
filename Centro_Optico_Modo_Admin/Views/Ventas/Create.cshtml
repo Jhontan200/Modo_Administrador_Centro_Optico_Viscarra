@@ -1,0 +1,952 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Gestion_VentasVM
+
+@{
+    ViewBag.Title = "Nueva Venta";
+}
+
+@* --- Estilos y Scripts --- *@
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+@* Idioma español para Select2 *@
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/i18n/es.js"></script>
+
+<style>
+    /* --- CORRECCIÓN SELECT2: CENTRADO TOTAL --- */
+    .select2-container--default .select2-selection--single {
+        background-color: rgba(0,0,0,0.3); /* Aplicado Color Anterior */
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        height: 50px;
+        border-radius: 0.75rem;
+        display: flex;
+        align-items: center;
+        transition: all 0.3s;
+        color: #F5F5F5;
+    }
+
+    .select2-results__option {
+        text-transform: uppercase !important;
+        background-color: #1a1a1a;
+        color: #F5F5F5;
+    }
+
+    .dark .select2-container--default .select2-selection--single {
+        background-color: rgba(0,0,0,0.3);
+        color: #F5F5F5;
+        border-color: rgba(255,255,255,0.1);
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        text-transform: uppercase !important;
+        font-weight: 600;
+        font-size: 0.8rem;
+        line-height: 50px;
+        padding-left: 15px;
+        color: #F5F5F5 !important;
+    }
+
+    /* MEJORA: Forzar mayúsculas en las opciones de los combos de ubicación */
+    #cbDepto option, #cbMunicipio option, #cbLocalidad option, #cbZona option {
+        text-transform: uppercase !important;
+        background-color: #1a1a1a;
+        color: #F5F5F5;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 50px !important;
+        top: 0 !important;
+        display: flex;
+        align-items: center;
+    }
+
+    /* --- DIRECCIÓN: Sin forzar mayúsculas --- */
+    .input-direccion-pro {
+        font-weight: 500;
+        background-color: rgba(0,0,0,0.3) !important; /* Color Oscuro */
+        border: 2px solid rgba(255, 255, 255, 0.1) !important;
+        color: #F5F5F5 !important;
+        transition: all 0.3s ease;
+    }
+
+        .input-direccion-pro:focus {
+            border-color: #ba1414 !important; /* Rojo Primario Anterior */
+            background-color: rgba(0,0,0,0.4) !important;
+            box-shadow: 0 0 0 4px rgba(186, 20, 20, 0.1);
+        }
+
+    .animate-bounce-in {
+        animation: bounceIn 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    @@keyframes bounceIn {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .step-indicator.active .step-circle {
+        border-color: #ba1414; /* Rojo Primario */
+        background-color: #ba1414;
+    }
+
+    .step-indicator.active .material-symbols-outlined {
+        color: #F5F5F5; /* Crema */
+    }
+
+    .qty-control {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(255,255,255,0.05);
+        padding: 4px;
+        border-radius: 0.5rem;
+    }
+
+    .btn-disabled {
+        background-color: rgba(186, 20, 20, 0.1) !important;
+        color: #ba1414 !important;
+        cursor: not-allowed;
+        border: 1px solid rgba(186, 20, 20, 0.2);
+    }
+
+    .stock-badge {
+        font-size: 9px;
+        padding: 2px 8px;
+        border-radius: 99px;
+        font-weight: 800;
+        text-transform: uppercase;
+        background-color: #ba1414;
+        color: white;
+    }
+
+    .img-container {
+        width: 100%;
+        height: 120px;
+        overflow: hidden;
+        border-radius: 0.75rem;
+        background-color: rgba(0,0,0,0.2);
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .product-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+        .product-img:hover {
+            transform: scale(1.1);
+        }
+
+    .img-cart-thumb {
+        width: 45px;
+        height: 45px;
+        object-fit: cover;
+        border-radius: 0.5rem;
+        background: rgba(255,255,255,0.1);
+    }
+
+    /* Resaltado de coincidencia */
+    .highlight {
+        background-color: #ba1414;
+        color: white;
+        padding: 0 2px;
+        border-radius: 2px;
+    }
+
+    /* Scrollbar */
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #ba1414;
+        border-radius: 10px;
+    }
+    /* 1. Fondo del contenedor de la lista y del buscador */
+    .select2-dropdown {
+        background-color: #1a1a1a !important; /* Negro/Gris muy oscuro */
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        border-radius: 0.75rem !important;
+        overflow: hidden;
+    }
+
+    /* 2. El campo de texto de búsqueda dentro del desplegable */
+    .select2-search--dropdown {
+        background-color: #1a1a1a !important;
+        padding: 10px !important;
+    }
+
+        .select2-search--dropdown .select2-search__field {
+            background-color: #000000 !important; /* Fondo negro para el input */
+            color: #F5F5F5 !important; /* Letras blancas */
+            border: 1px solid #ba1414 !important; /* Borde rojo para resaltar el buscador */
+            border-radius: 0.5rem !important;
+            padding: 8px !important;
+            outline: none !important;
+        }
+
+    /* 3. Las opciones de la lista (Estado normal) */
+    .select2-results__option {
+        background-color: #1a1a1a !important;
+        color: #F5F5F5 !important; /* Letras blancas */
+        padding: 10px 15px !important;
+        font-size: 0.8rem !important;
+        text-transform: uppercase !important;
+    }
+
+    /* 4. LA CLAVE: Opción seleccionada o resaltada (Hover/Focus) */
+    /* Esto elimina el azul por defecto y pone el Rojo Primario */
+    .select2-container--default .select2-results__option--highlighted[aria-selected],
+    .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+        background-color: #ba1414 !important; /* Fondo Rojo */
+        color: #FFFFFF !important; /* Letras Blancas */
+    }
+
+    /* 5. Opción que ya está seleccionada pero no resaltada */
+    .select2-container--default .select2-results__option[aria-selected=true] {
+        background-color: rgba(186, 20, 20, 0.2) !important; /* Rojo suave para indicar que ya se eligió */
+        color: #FFFFFF !important;
+    }
+
+    /* Ajuste del scrollbar del desplegable para que sea rojo */
+    .select2-results__options::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    .select2-results__options::-webkit-scrollbar-track {
+        background: #1a1a1a;
+    }
+
+    .select2-results__options::-webkit-scrollbar-thumb {
+        background: #ba1414;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="bg-background-dark min-h-screen pb-20">
+    <div class="max-w-6xl mx-auto space-y-8 animate-fade-in pt-10 px-4">
+        @* --- CABECERA --- *@
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-3xl font-extrabold text-[#ba1414] dark:text-[#F5F5F5] uppercase tracking-tighter">Registrar Venta</h2>
+                <p class="text-white/40 font-medium italic text-sm">Transacción comercial en Dólares ($)</p>
+            </div>
+            <div class="hidden md:flex items-center gap-2 bg-[#1a1a1a] p-2 rounded-full border border-white/10 shadow-sm">
+                <span class="material-symbols-outlined text-[#ba1414] px-2">payments</span>
+                <span class="text-[10px] font-black uppercase pr-4 tracking-widest text-white/60">Terminal de Pago Seguro</span>
+            </div>
+        </div>
+
+        @* --- INDICADOR DE PASOS --- *@
+        <div class="relative flex justify-between items-center max-w-4xl mx-auto mb-12">
+            <div class="absolute top-1/2 left-0 w-full h-0.5 bg-white/10 -translate-y-1/2 z-0"></div>
+            <div id="progress-line" class="absolute top-1/2 left-0 h-0.5 bg-[#ba1414] -translate-y-1/2 z-0 transition-all duration-500" style="width: 0%"></div>
+
+            @for (int i = 1; i <= 4; i++)
+            {
+                var label = i == 1 ? "Cliente" : i == 2 ? "Productos" : i == 3 ? "Entrega" : "Pago";
+                var icon = i == 1 ? "person_search" : i == 2 ? "inventory_2" : i == 3 ? "local_shipping" : "verified_user";
+
+                <div class="relative z-10 flex flex-col items-center step-indicator" data-step="@i">
+                    <div class="step-circle w-12 h-12 rounded-full bg-[#1a1a1a] border-2 border-white/10 flex items-center justify-center transition-all duration-500 shadow-xl">
+                        <span class="material-symbols-outlined text-white/20">@icon</span>
+                    </div>
+                    <span class="absolute -bottom-7 text-[10px] font-black uppercase tracking-tighter text-white/30 step-label">@label</span>
+                </div>
+            }
+        </div>
+
+        @* --- CONTENIDO DEL WIZARD --- *@
+        <div class="bg-[#1a1a1a] border border-white/10 shadow-2xl overflow-hidden min-h-[500px] flex flex-col" style="border-radius: 2rem;">
+
+            @* PASO 1: CLIENTE *@
+            <div class="step-content p-8 md:p-12 space-y-6" id="step1">
+                <div class="max-w-2xl mx-auto space-y-8 text-center">
+                    <span class="bg-[#ba1414]/10 text-[#ba1414] text-[10px] font-black px-4 py-1 rounded-full uppercase">Fase de Identificación</span>
+                    <h4 class="text-2xl font-bold mt-2 text-[#F5F5F5] uppercase">¿A quién se realiza la venta?</h4>
+                    <div class="w-full text-left">
+                        <label class="text-xs font-bold uppercase text-white/40 ml-2">Buscar Cliente por CI (Carnet de Identidad)</label>
+                        <select id="selectCliente" class="w-full"></select>
+                    </div>
+                    <div id="clienteSeleccionado" class="hidden animate-bounce-in">
+                        <div class="flex items-center justify-between p-6 bg-[#ba1414]/5 border border-[#ba1414]/20 rounded-2xl">
+                            <div class="flex items-center gap-4 text-left">
+                                <div class="w-14 h-14 bg-[#ba1414] rounded-full flex items-center justify-center text-white shadow-lg">
+                                    <span class="material-symbols-outlined text-3xl">account_circle</span>
+                                </div>
+                                <div>
+                                    <h5 id="nombreCliente" class="text-lg font-black text-[#F5F5F5] uppercase tracking-tight"></h5>
+                                    <p class="text-xs font-bold text-white/40 uppercase tracking-widest">Cliente Seleccionado</p>
+                                    <input type="hidden" id="usuarioID" />
+                                </div>
+                            </div>
+                            <button type="button" onclick="cancelarSeleccion()" class="p-2 hover:bg-white/10 text-white/30 rounded-full transition-colors">
+                                <span class="material-symbols-outlined">close</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* PASO 2: PRODUCTOS *@
+            <div class="step-content hidden p-6 md:p-10" id="step2">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="flex items-center justify-between bg-black/30 p-4 rounded-2xl border border-white/5">
+                            <h6 class="text-xs font-black uppercase tracking-widest text-[#ba1414]">Catálogo de Productos</h6>
+                            <select id="cbCategoria" onchange="cargarProductos()" class="bg-transparent border-none text-[#F5F5F5] text-xs font-bold focus:ring-0 uppercase cursor-pointer">
+                                <option value="">Todas las categorías</option>
+                                @foreach (var cat in ViewBag.Categorias)
+                                {
+                                    <option value="@cat.CategoriaID">@cat.Nombre.ToUpper()</option>
+                                }
+                            </select>
+                        </div>
+
+                        @* --- BUSCADOR DE PRODUCTOS --- *@
+                        <div class="relative px-2 mb-4">
+                            <span class="material-symbols-outlined absolute left-5 top-1/2 -translate-y-1/2 text-white/20 text-sm">search</span>
+                            <input type="text" id="txtBuscarProducto" onkeyup="filtrarCatalogo()" placeholder="BUSCAR PRODUCTO POR NOMBRE..."
+                                   class="w-full pl-10 pr-10 py-2 bg-black/30 border border-white/10 rounded-xl text-[10px] font-bold uppercase text-[#F5F5F5] focus:border-[#ba1414] focus:ring-0 transition-all">
+                            <button type="button" onclick="limpiarBuscador()" id="btnClearSearch" class="absolute right-5 top-1/2 -translate-y-1/2 text-white/20 hover:text-[#ba1414] hidden transition-colors">
+                                <span class="material-symbols-outlined text-sm">close</span>
+                            </button>
+                        </div>
+
+                        <div id="catalogo" class="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto max-h-[450px] pr-2 custom-scrollbar"></div>
+                    </div>
+
+                    <div class="lg:col-span-5 flex flex-col bg-black/20 rounded-3xl p-6 border border-white/5 shadow-inner">
+                        <div class="flex items-center gap-2 mb-6">
+                            <span class="material-symbols-outlined text-[#ba1414]">shopping_bag</span>
+                            <h6 class="text-sm font-black uppercase tracking-tighter text-[#F5F5F5]">Resumen del Pedido</h6>
+                        </div>
+                        <div class="flex-grow overflow-y-auto max-h-[300px] mb-6 custom-scrollbar">
+                            <table class="w-full">
+                                <tbody id="tbodyCarrito" class="divide-y divide-white/5"></tbody>
+                            </table>
+                        </div>
+                        <div class="border-t border-dashed border-white/20 pt-4 mt-auto">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-black uppercase text-white/40">Total a Pagar</span>
+                                <span class="text-3xl font-black text-[#ba1414]">$ <span id="lblTotal">0.00</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* PASO 3: ENTREGA *@
+            <div class="step-content hidden p-8 md:p-12" id="step3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div class="space-y-4">
+                        <h6 class="text-xs font-black uppercase tracking-widest text-[#ba1414] flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">map</span> Ubicación Geográfica
+                        </h6>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-[10px] font-black uppercase ml-2 text-white/40">Departamento</label>
+                                @Html.DropDownList("Depto", new SelectList(ViewBag.Departamentos, "DepartamentoID", "Nombre"), "SELECCIONE...", new { @class = "select2-basic w-full", id = "cbDepto" })
+                                <span id="err-cbDepto" class="text-[9px] text-[#ba1414] font-bold uppercase ml-2 mt-1 block"></span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-[10px] font-black uppercase ml-2 text-white/40">Municipio</label>
+                                    <select id="cbMunicipio" class="select2-basic w-full" disabled></select>
+                                    <span id="err-cbMunicipio" class="text-[9px] text-[#ba1414] font-bold uppercase ml-2 mt-1 block"></span>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-black uppercase ml-2 text-white/40">Localidad</label>
+                                    <select id="cbLocalidad" class="select2-basic w-full" disabled></select>
+                                    <span id="err-cbLocalidad" class="text-[9px] text-[#ba1414] font-bold uppercase ml-2 mt-1 block"></span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-black uppercase ml-2 text-white/40">Zona / Barrio</label>
+                                <select id="cbZona" class="select2-basic w-full" disabled></select>
+                                <span id="err-cbZona" class="text-[9px] text-[#ba1414] font-bold uppercase ml-2 mt-1 block"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <h6 class="text-xs font-black uppercase tracking-widest text-[#ba1414] flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sm">home</span> Dirección Detallada
+                        </h6>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="md:col-span-2">
+                                    <label class="text-[10px] font-black uppercase ml-2 text-white/40">Calle o Avenida Principal</label>
+                                    <input type="text" id="txtCalle" class="w-full p-4 input-direccion-pro rounded-2xl text-sm" placeholder="Ej: Avenida Nueva">
+                                    <span id="err-txtCalle" class="text-[9px] text-[#ba1414] font-bold uppercase ml-2 mt-1 block"></span>
+                                </div>
+                                <div>
+                                    <label class="text-[10px] font-black uppercase ml-2 text-white/40">N° Puerta</label>
+                                    <input type="text" id="txtPuerta" class="w-full p-4 input-direccion-pro rounded-2xl text-sm" placeholder="Ej: 123-B">
+                                    <span id="err-txtPuerta" class="text-[9px] text-[#ba1414] font-bold uppercase ml-2 mt-1 block"></span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-black uppercase ml-2 text-white/40">Referencia del Domicilio</label>
+                                <textarea id="txtRef" rows="4" class="w-full p-4 input-direccion-pro rounded-3xl text-sm" placeholder="Ej: Puerta negra frente al parque..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* PASO 4: PAGO *@
+            <div class="step-content hidden p-8 md:p-12 text-center" id="step4">
+                <div class="max-w-md mx-auto space-y-8">
+                    <h4 class="text-2xl font-bold text-[#F5F5F5] uppercase">Seleccione Método de Pago</h4>
+                    <div class="grid grid-cols-1 gap-4">
+                        <button type="button" onclick="confirmarFinalizarVenta(1)" class="flex items-center justify-between p-6 bg-black/30 border border-white/10 rounded-3xl hover:border-[#ba1414] transition-all shadow-sm">
+                            <div class="flex items-center gap-4 text-left">
+                                <span class="material-symbols-outlined text-[#ba1414] text-4xl">payments</span>
+                                <div>
+                                    <h6 class="font-black text-sm uppercase text-[#F5F5F5]">Pago en Efectivo</h6>
+                                </div>
+                            </div>
+                        </button>
+                        <div class="p-6 bg-black/30 border border-white/10 rounded-3xl">
+                            <div id="paypal-button-container"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @* --- NAVEGACIÓN --- *@
+            <div class="bg-black/40 p-6 flex justify-between items-center border-t border-white/5">
+                <button type="button" id="btnAtras" onclick="anteriorPaso()" class="flex items-center gap-2 text-xs font-black uppercase text-white/30 hover:text-[#ba1414] transition-all invisible">
+                    <span class="material-symbols-outlined text-sm">arrow_back</span> Regresar
+                </button>
+                <button type="button" id="btnSiguiente" onclick="siguientePaso()" class="bg-[#ba1414] hover:bg-[#961010] text-white px-10 py-3 rounded-full font-black uppercase text-xs shadow-lg shadow-[#ba1414]/20 disabled:opacity-50 transition-all">
+                    Continuar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="print-factura-template" class="hidden" style="display:none;">
+    <div style="font-family: 'Arial', sans-serif; padding: 40px; color: #000; background: #fff;">
+        <!-- Encabezado -->
+        <table style="width: 100%; border-bottom: 2px solid #000; padding-bottom: 20px; margin-bottom: 30px;">
+            <tr>
+                <td>
+                    <h1 style="margin: 0; font-size: 24px; color: #ba1414;">CENTRO ÓPTICO</h1>
+                    <p style="margin: 0; font-size: 10px; color: #666;">Cochabamba, Bolivia</p>
+                </td>
+                <td style="text-align: right; vertical-align: bottom;">
+                    <h1 style="margin: 0; font-size: 18px;">COMPROBANTE DE VENTA</h1>
+                    <p style="margin: 0; font-size: 12px; color: #666;" id="print-fecha-venta"></p>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Datos del Cliente -->
+        <table style="width: 100%; background: #f2f2f2; padding: 15px; margin-bottom: 30px;">
+            <tr>
+                <td style="width: 50%;">
+                    <small style="text-transform: uppercase; font-size: 9px; color: #666;">Cliente</small><br />
+                    <strong style="font-size: 16px;" id="print-cliente-nombre">Cliente General</strong>
+                </td>
+                <td>
+                    <small style="text-transform: uppercase; font-size: 9px; color: #666;">Dirección de Entrega</small><br />
+                    <strong style="font-size: 14px;" id="print-cliente-direccion"></strong>
+                </td>
+            </tr>
+        </table>
+
+        <!-- Detalle de Productos -->
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 40px; border: 1px solid #000;">
+            <thead>
+                <tr style="background: #000; color: #fff;">
+                    <th style="padding: 10px; text-align: left; font-size: 10px;">PRODUCTO</th>
+                    <th style="padding: 10px; font-size: 10px;">CANT.</th>
+                    <th style="padding: 10px; font-size: 10px;">PRECIO UNIT.</th>
+                    <th style="padding: 10px; font-size: 10px; text-align: right;">SUBTOTAL</th>
+                </tr>
+            </thead>
+            <tbody id="print-tabla-cuerpo">
+                <!-- Se llena con JS -->
+            </tbody>
+        </table>
+
+        <!-- Totales -->
+        <div style="text-align: right;">
+            <p style="margin: 0; font-size: 12px;">Metodo de Pago: <span id="print-pago-metodo" style="font-weight:bold;"></span></p>
+            <h2 style="margin-top: 10px; font-size: 24px;">TOTAL: <span id="print-total-monto"></span></h2>
+        </div>
+
+        <div style="margin-top: 100px; text-align: center; border-top: 1px dotted #ccc; padding-top: 20px;">
+            <p style="font-size: 10px; color: #999;">Gracias por su confianza en Centro Óptico.</p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://www.paypal.com/sdk/js?client-id=ATvJpQ5accYj53XSwy1dRxBLNIOp2ksAeHaysaLMap8Jq6mTxwsOl0j1gls0YDhufyO6c7ka4OWO4NJx&currency=USD&buyer-country=US"></script>
+
+    <script>
+        let currentStep = 1;
+        let carrito = [];
+        let totalGlobal = 0;
+        // Variable para guardar los nombres originales sin etiquetas de resaltado
+        let productosOriginales = [];
+        const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 1500, timerProgressBar: true });
+
+        // --- NUEVOS FLAGS PARA VALIDACIÓN ---
+        let calleInteracted = false;
+        let puertaInteracted = false;
+
+        $(document).ready(function () {
+            // Inicialización de Select2 con idioma ESPAÑOL
+            $('.select2-basic').select2({
+                width: '100%',
+                language: "es"
+            });
+
+            $('#selectCliente').select2({
+                language: {
+                    noResults: function () { return "No se encontraron resultados"; },
+                    searching: function () { return "Buscando..."; },
+                    inputTooShort: function () {
+                        return "Por favor, ingrese el CI del cliente";
+                    }
+                },
+                ajax: {
+                    url: '/Ventas/BuscarCliente',
+                    dataType: 'json',
+                    delay: 250,
+                    data: params => ({ ci: params.term }),
+                    processResults: data => ({
+                        results: data.map(c => ({
+                            id: c.UsuarioID,
+                            text: `${c.NombreCompleto} (CI: ${c.CI})`.toUpperCase(),
+                            nombre: c.NombreCompleto
+                        }))
+                    })
+                },
+                placeholder: 'BUSCAR CLIENTE POR CARNET DE IDEN...',
+                minimumInputLength: 1
+            }).on('select2:select', function (e) {
+                seleccionarCliente(e.params.data.id, e.params.data.nombre);
+            });
+
+            // --- LÓGICA DE COMBOS (MANTENIDA Y MEJORADA) ---
+            $('#cbDepto').change(function () {
+                cargarCombo('/Ventas/ObtenerMunicipios', { departamentoId: $(this).val() }, '#cbMunicipio');
+                validarCampoUnico("cbDepto");
+            });
+            $('#cbMunicipio').change(function () {
+                cargarCombo('/Ventas/ObtenerLocalidades', { municipioId: $(this).val() }, '#cbLocalidad');
+                validarCampoUnico("cbMunicipio");
+            });
+            $('#cbLocalidad').change(function () {
+                cargarCombo('/Ventas/ObtenerZonas', { localidadId: $(this).val() }, '#cbZona');
+                validarCampoUnico("cbLocalidad");
+            });
+            $('#cbZona').change(function () {
+                validarCampoUnico("cbZona");
+            });
+
+            // Inputs de dirección: Marcamos interacción para no mostrar error al entrar
+            $('#txtCalle').on('blur input', function () {
+                calleInteracted = true;
+                validarCampoUnico("txtCalle");
+            });
+            $('#txtPuerta').on('blur input', function () {
+                puertaInteracted = true;
+                validarCampoUnico("txtPuerta");
+            });
+
+            cargarProductos();
+            updateWizardUI();
+        });
+
+        // --- FUNCIONES DE VALIDACIÓN VISUAL ---
+        function mostrarError(idCampo, mensaje) {
+            const contenedor = $(`#err-${idCampo}`);
+            const input = $(`#${idCampo}`);
+            if (mensaje) {
+                contenedor.text(mensaje);
+                input.next('.select2-container').find('.select2-selection').css('border-color', '#ef4444');
+                if (input.is('input')) input.css('border-color', '#ef4444');
+            } else {
+                contenedor.text("");
+                input.next('.select2-container').find('.select2-selection').css('border-color', '');
+                if (input.is('input')) input.css('border-color', '');
+            }
+        }
+
+        function validarCampoUnico(id) {
+            const el = $(`#${id}`);
+            const val = el.val();
+            if (id.startsWith('cb')) {
+                if (!el.prop('disabled') && (!val || val === "")) mostrarError(id, "Seleccione una opción");
+                else mostrarError(id, "");
+            }
+            if (id === "txtCalle" && calleInteracted) {
+                if (val.trim() === "") mostrarError(id, "Ingrese la calle");
+                else mostrarError(id, "");
+            }
+            if (id === "txtPuerta" && puertaInteracted) {
+                if (val.trim() === "") mostrarError(id, "Ingrese N° puerta");
+                else mostrarError(id, "");
+            }
+            validarPasoActual();
+        }
+
+        function validarPaso3Completo() {
+            let esValido = true;
+            calleInteracted = true; puertaInteracted = true;
+            ["cbDepto", "cbMunicipio", "cbLocalidad", "cbZona", "txtCalle", "txtPuerta"].forEach(id => {
+                const el = $(`#${id}`);
+                if (!el.val() || el.val().trim() === "") {
+                    mostrarError(id, "Campo requerido");
+                    esValido = false;
+                } else { mostrarError(id, ""); }
+            });
+            return esValido;
+        }
+
+        // --- LÓGICA DE PRODUCTOS (TUYA ORIGINAL) ---
+        function cargarProductos() {
+            $("#txtBuscarProducto").val("");
+            $("#btnClearSearch").addClass("hidden");
+            $.get("/Ventas/ObtenerProductos", { categoriaId: $('#cbCategoria').val() }, function (data) {
+                productosOriginales = data;
+                renderizarCatalogo(data);
+            });
+        }
+
+        function renderizarCatalogo(data) {
+            let html = "";
+            data.forEach(p => {
+                const agotado = p.Stock <= 0;
+                const rutaImg = (p.ImagenUrl && p.ImagenUrl.trim() !== "") ? p.ImagenUrl : "https://via.placeholder.com/300?text=Sin+Imagen";
+                html += `
+                                <div class="product-item bg-white dark:bg-sidebar-dark/20 p-4 rounded-2xl border border-gray-100 dark:border-white/5 shadow-sm" data-id="${p.ProductoID}">
+                                    <div class="img-container"><img src="${rutaImg}" class="product-img" onerror="this.src='https://via.placeholder.com/300?text=Error';"></div>
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h6 class="product-name text-[10px] font-black uppercase w-2/3 leading-tight">${p.NombreProducto}</h6>
+                                        <span class="stock-badge ${agotado ? 'bg-red-100 text-red-600' : 'bg-green-100 text-green-600'}">${agotado ? 'Agotado' : 'Stock: ' + p.Stock}</span>
+                                    </div>
+                                    <p class="text-primary font-black mb-4 text-lg">$ ${p.Precio.toFixed(2)}</p>
+                                    <button type="button" ${agotado ? 'disabled' : ''} onclick="agregarCarrito(${p.ProductoID}, '${p.NombreProducto}', ${p.Precio}, ${p.Stock}, '${rutaImg}')"
+                                        class="w-full py-2 rounded-xl text-[10px] font-black uppercase transition-all ${agotado ? 'btn-disabled' : 'bg-gray-100 dark:bg-white/5 hover:bg-primary hover:text-white'}">
+                                        ${agotado ? 'Sin existencias' : 'Añadir al carrito'}</button>
+                                </div>`;
+            });
+            $("#catalogo").html(html || '<p class="text-center w-full uppercase text-xs font-bold py-10">No hay productos disponibles.</p>');
+        }
+
+        function filtrarCatalogo() {
+            const busqueda = $("#txtBuscarProducto").val().toUpperCase();
+            if (busqueda.length > 0) $("#btnClearSearch").removeClass("hidden");
+            else $("#btnClearSearch").addClass("hidden");
+            $(".product-item").each(function () {
+                const item = $(this);
+                const h6 = item.find(".product-name");
+                const prodData = productosOriginales.find(p => p.ProductoID == item.data("id"));
+                if (!prodData) return;
+                const nombreOriginal = prodData.NombreProducto.toUpperCase();
+                if (nombreOriginal.includes(busqueda)) {
+                    item.show();
+                    if (busqueda.length > 0) {
+                        const regex = new RegExp(`(${busqueda})`, "gi");
+                        h6.html(nombreOriginal.replace(regex, '<span class="highlight">$1</span>'));
+                    } else { h6.text(nombreOriginal); }
+                } else { item.hide(); }
+            });
+        }
+
+        function limpiarBuscador() {
+            $("#txtBuscarProducto").val(""); $("#btnClearSearch").addClass("hidden");
+            $(".product-item").show().each(function () {
+                const id = $(this).data("id");
+                const p = productosOriginales.find(x => x.ProductoID == id);
+                if (p) $(this).find(".product-name").text(p.NombreProducto.toUpperCase());
+            });
+            $("#txtBuscarProducto").focus();
+        }
+
+        // --- LÓGICA DE CARRITO (TUYA ORIGINAL) ---
+        function agregarCarrito(id, nombre, precio, stockMax, img) {
+            let item = carrito.find(x => x.ProductoID === id);
+            if (item) {
+                if (item.Cantidad < stockMax) {
+                    item.Cantidad++;
+                    Toast.fire({ icon: 'success', title: `Agregado: ${nombre} (${item.Cantidad})` });
+                } else { Swal.fire({ title: 'Stock Agotado', text: 'No hay más unidades.', icon: 'warning' }); return; }
+            } else {
+                carrito.push({ ProductoID: id, Nombre: nombre, Precio: precio, Cantidad: 1, StockMax: stockMax, Imagen: img });
+                Toast.fire({ icon: 'success', title: `Añadido: ${nombre}` });
+            }
+            renderCarrito();
+        }
+
+        function renderCarrito() {
+            let html = ""; totalGlobal = 0;
+            carrito.forEach((p, i) => {
+                let sub = p.Precio * p.Cantidad; totalGlobal += sub;
+                html += `<tr class="group border-b border-gray-100 dark:border-white/5">
+                                <td class="py-4"><div class="flex items-center gap-3"><img src="${p.Imagen}" class="img-cart-thumb">
+                                <div><p class="text-[10px] font-black uppercase">${p.Nombre}</p>
+                                <div class="flex items-center gap-2 mt-2"><div class="qty-control w-max">
+                                <button type="button" onclick="cambiarCant(${i},-1)" class="p-1 hover:text-primary"><span class="material-symbols-outlined text-sm">remove_circle</span></button>
+                                <span class="text-xs font-bold px-2">${p.Cantidad}</span>
+                                <button type="button" onclick="cambiarCant(${i},1)" class="p-1 hover:text-primary"><span class="material-symbols-outlined text-sm">add_circle</span></button>
+                                </div><button type="button" onclick="eliminarDelCarrito(${i})" class="text-red-500 ml-2"><span class="material-symbols-outlined text-lg">delete</span></button>
+                                </div></div></div></td><td class="text-right"><span class="text-xs font-black text-primary">$ ${sub.toFixed(2)}</span></td></tr>`;
+            });
+            $("#tbodyCarrito").html(html || '<tr><td colspan="2" class="text-center py-8 text-[10px] font-bold uppercase text-gray-400 italic">No hay productos</td></tr>');
+            $("#lblTotal").text(totalGlobal.toFixed(2));
+            validarPasoActual();
+        }
+
+        function eliminarDelCarrito(index) {
+            Swal.fire({
+                title: '¿Eliminar producto?', text: `Se quitará "${carrito[index].Nombre}" del carrito.`,
+                icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33', cancelButtonColor: '#3085d6', confirmButtonText: 'Sí, eliminar', cancelButtonText: 'Cancelar'
+            }).then((result) => { if (result.isConfirmed) { carrito.splice(index, 1); renderCarrito(); Toast.fire({ icon: 'info', title: 'Producto eliminado' }); } });
+        }
+
+        function cambiarCant(i, delta) {
+            let item = carrito[i];
+            if (item.Cantidad + delta > item.StockMax) { Swal.fire({ title: 'Atención', text: 'Stock máximo alcanzado', icon: 'warning' }); return; }
+            item.Cantidad += delta;
+            if (item.Cantidad <= 0) carrito.splice(i, 1);
+            renderCarrito();
+        }
+
+        function cargarCombo(url, params, target) {
+            if (target === "#cbMunicipio") { mostrarError("cbMunicipio", ""); mostrarError("cbLocalidad", ""); mostrarError("cbZona", ""); }
+            $(target).empty().append('<option>Cargando...</option>').prop('disabled', true);
+            $.get(url, params, function (data) {
+                let h = '<option value="">SELECCIONE...</option>';
+                data.forEach(x => {
+                    let id = x.MunicipioID || x.LocalidadID || x.ZonaID || x.DepartamentoID;
+                    let text = (x.NombreMunicipio || x.Nombre || x.NombreZona || x.NombreDepartamento || "").toUpperCase();
+                    h += `<option value="${id}">${text}</option>`;
+                });
+                $(target).html(h).prop('disabled', false).select2({ width: '100%', language: { noResults: () => "No hay resultados" } });
+            });
+        }
+
+        // --- NAVEGACIÓN Y UI ---
+        function updateWizardUI() {
+            $('.step-content').addClass('hidden');
+            $(`#step${currentStep}`).removeClass('hidden');
+            $('.step-indicator').removeClass('active');
+            $('.step-indicator').each(function () { if ($(this).data('step') === currentStep) $(this).addClass('active'); });
+            $('#progress-line').css('width', `${((currentStep - 1) / 3) * 100}%`);
+            $('#btnAtras').toggleClass('invisible', currentStep === 1);
+            $('#btnSiguiente').toggleClass('hidden', currentStep === 4);
+            validarPasoActual();
+        }
+
+        function siguientePaso() {
+            if (currentStep === 1 && $("#usuarioID").val() === "") { Swal.fire('Atención', 'Debe seleccionar un cliente.', 'warning'); return; }
+            if (currentStep === 2 && carrito.length === 0) { Swal.fire('Carrito Vacío', 'Debe agregar al menos un producto.', 'warning'); return; }
+            if (currentStep === 3) {
+                if (!validarPaso3Completo()) { Toast.fire({ icon: 'error', title: 'Complete los campos obligatorios' }); return; }
+            }
+            currentStep++; updateWizardUI();
+            if (currentStep === 4) initPayPal();
+        }
+
+        function anteriorPaso() { currentStep--; updateWizardUI(); }
+
+        function seleccionarCliente(id, n) {
+            $("#usuarioID").val(id); $("#nombreCliente").text(n.toUpperCase()); $("#clienteSeleccionado").removeClass('hidden'); validarPasoActual();
+        }
+        function cancelarSeleccion() { $("#usuarioID").val(""); $("#clienteSeleccionado").addClass('hidden'); validarPasoActual(); }
+
+        function validarPasoActual() {
+            let v = false;
+            if (currentStep === 1) v = $("#usuarioID").val() !== "";
+            if (currentStep === 2) v = carrito.length > 0;
+            if (currentStep === 3) v = $("#cbZona").val() !== "" && $("#cbZona").val() !== null && $("#txtCalle").val().trim() !== "" && $("#txtPuerta").val().trim() !== "";
+            $('#btnSiguiente').prop('disabled', !v);
+        }
+
+        // --- PAYPAL Y FINALIZACIÓN (TUYA ORIGINAL) ---
+        function initPayPal() {
+            $("#paypal-button-container").html("");
+            paypal.Buttons({
+                style: { shape: 'pill', color: 'blue', layout: 'vertical', label: 'pay' },
+                createOrder: (data, actions) => actions.order.create({ purchase_units: [{ amount: { value: totalGlobal.toFixed(2) } }] }),
+                onApprove: (data, actions) => actions.order.capture().then(details => enviarDatosVenta(2, details.purchase_units[0].payments.captures[0].id, details.id)),
+                onError: (err) => Swal.fire('Error', 'No se pudo completar el pago.', 'error')
+            }).render('#paypal-button-container');
+        }
+
+        function confirmarFinalizarVenta(metodo) {
+            Swal.fire({
+                title: '¿Confirmar Registro?',
+                text: `Total: $${totalGlobal.toFixed(2)}`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#6D2932',
+                confirmButtonText: 'SÍ, FINALIZAR',
+                cancelButtonText: 'CANCELAR',
+                reverseButtons: true
+            }).then(r => { if (r.isConfirmed) enviarDatosVenta(metodo, "EFECTIVO-" + Date.now(), null); });
+        }
+
+        function enviarDatosVenta(metodo, transID, payPalOrderID = null) {
+            Swal.fire({
+                title: 'Procesando Venta',
+                text: 'Generando comprobante...',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            const payload = {
+                UsuarioID: $("#usuarioID").val(),
+                ZonaID: $("#cbZona").val(),
+                Calle_Avenida: $("#txtCalle").val(),
+                Numero_Puerta: $("#txtPuerta").val(),
+                Referencia: $("#txtRef").val(),
+                MetodoPagoID: metodo,
+                TransaccionID: transID,
+                PayPalOrderID: payPalOrderID,
+                Carrito: carrito
+            };
+
+            $.post("/Ventas/FinalizarVenta", payload, res => {
+                if (res.success) {
+                    // --- IMPRESIÓN AUTOMÁTICA ---
+                    const nombreMetodo = (metodo === 2) ? "PAYPAL / TARJETA" : "EFECTIVO";
+                    generarFactura(nombreMetodo);
+
+                    // Mensaje de éxito y redirección
+                    Swal.fire({
+                        title: '¡VENTA EXITOSA!',
+                        text: 'La venta se registró y el comprobante se envió a la impresora.',
+                        icon: 'success',
+                        confirmButtonColor: '#ba1414'
+                    }).then(() => {
+                        window.location.href = "/Ventas/Index";
+                    });
+                } else {
+                    Swal.fire('Error', res.mensaje, 'error');
+                }
+            }).fail(() => Swal.fire('Error', 'Fallo de comunicación.', 'error'));
+        }
+       function generarFactura(metodoPagoTexto) {
+    const cliente = $("#nombreCliente").text();
+    const direccion = `${$("#txtCalle").val()} #${$("#txtPuerta").val()}, ${$("#cbZona option:selected").text()}`.toUpperCase();
+    const fecha = new Date().toLocaleString('es-BO');
+
+    // Construcción correcta de la URL para ASP.NET MVC
+    const logoUrl = window.location.origin + "/Content/images/logo.png";
+
+    let tablaProductos = "";
+    carrito.forEach(p => {
+        tablaProductos += `
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 10px; text-align: left;">${p.Nombre}</td>
+            <td style="padding: 10px; text-align: center;">${p.Cantidad}</td>
+            <td style="padding: 10px; text-align: right;">$ ${p.Precio.toFixed(2)}</td>
+            <td style="padding: 10px; text-align: right; font-weight: bold;">$ ${(p.Precio * p.Cantidad).toFixed(2)}</td>
+        </tr>`;
+    });
+
+    const contenidoFactura = `
+<html>
+    <head>
+        <title>Comprobante de Venta - Centro Óptico</title>
+        <style>
+            @@page { size: auto; margin: 0mm; }
+            @@media print {
+                body { margin: 1.5cm; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+            }
+            body { font-family: 'Segoe UI', Arial, sans-serif; color: #333; }
+            .container { width: 700px; margin: auto; padding: 20px; }
+            .header { text-align: center; border-bottom: 3px solid #ba1414; padding-bottom: 15px; margin-bottom: 20px; }
+            .logo { height: 60px; margin-bottom: 10px; }
+            .header h1 { color: #ba1414; margin: 0; font-size: 28px; }
+            .table-products { width: 100%; border-collapse: collapse; margin-top: 20px; }
+            .table-products th { background-color: #ba1414 !important; color: white !important; padding: 10px; text-align: left; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <!-- Usamos una imagen con ID para controlar su carga -->
+                <img id="imgLogo" src="${logoUrl}" class="logo" alt="CENTRO OPTICO" />
+                <p>Comprobante de Venta Original</p>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <p><strong>Cliente:</strong> ${cliente} | <strong>Fecha:</strong> ${fecha}</p>
+                <p><strong>Dirección:</strong> ${direccion}</p>
+                <p><strong>Pago:</strong> ${metodoPagoTexto}</p>
+            </div>
+
+            <table class="table-products">
+                <thead>
+                    <tr>
+                        <th>Descripción</th>
+                        <th style="text-align:center;">Cant.</th>
+                        <th style="text-align:right;">P. Unit</th>
+                        <th style="text-align:right;">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>${tablaProductos}</tbody>
+            </table>
+
+            <div style="text-align: right; margin-top: 30px; border-top: 2px solid #ba1414;">
+                <h2 style="color: #ba1414;">Total: $ ${totalGlobal.toFixed(2)}</h2>
+            </div>
+        </div>
+
+        <script>
+            // Este script corre DENTRO de la ventana nueva
+            window.onload = function() {
+                const img = document.getElementById('imgLogo');
+                if (img.complete) {
+                    imprimir();
+                } else {
+                    img.onload = imprimir;
+                    img.onerror = imprimir; // Imprimir aunque falle el logo
+                }
+            };
+
+            function imprimir() {
+                setTimeout(() => {
+                    window.print();
+                    window.close();
+                }, 500);
+            }
+        <\/script>
+    </body>
+</html>`;
+
+    const win = window.open('', '_blank');
+    if (win) {
+        win.document.write(contenidoFactura);
+        win.document.close();
+    }
+}
+    </script>
+}

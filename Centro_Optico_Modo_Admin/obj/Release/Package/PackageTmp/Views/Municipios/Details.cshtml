@@ -1,0 +1,96 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Municipios
+
+@{
+    ViewBag.Title = "Detalles del Municipio";
+}
+
+@* Fondo negro aplicado al contenedor para coherencia total *@
+<div class="bg-background-dark min-h-screen">
+    <div class="max-w-3xl mx-auto pt-16 pb-20 px-6 font-display">
+        @* Tarjeta Principal - Mantengo rounded-lg y border original, cambio colores *@
+        <div class="bg-dark-surface rounded-lg border border-white/10 shadow-[0_20px_40px_rgba(0,0,0,0.5)] overflow-hidden">
+
+            @* Encabezado Formal Guindo - Mantengo estructura, cambio gradiente *@
+            <div class="bg-primary px-10 py-8 relative">
+                @* Degradado sutil para profundidad profesional *@
+                <div class="absolute inset-0 bg-gradient-to-r from-black/30 to-transparent"></div>
+
+                <div class="relative flex items-center gap-6">
+                    @* Icono - Mantengo rounded-lg *@
+                    <div class="size-16 rounded-lg bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-sm">
+                        <span class="material-symbols-outlined text-text-cream text-3xl">location_on</span>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <span class="text-[9px] font-bold text-white/60 uppercase tracking-[0.4em] mb-1">Registro Geográfico</span>
+                        <h1 class="text-2xl font-extrabold text-text-cream uppercase tracking-tight">
+                            @Html.DisplayFor(model => model.Nombre)
+                        </h1>
+                    </div>
+                </div>
+            </div>
+
+            @* Cuerpo de Información - Mantengo p-10 y grid original *@
+            <div class="p-10">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+
+                    @* Campo Municipio *@
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="material-symbols-outlined text-primary text-base">label</span>
+                            <span class="text-[10px] font-black text-white/40 uppercase tracking-widest">Municipio</span>
+                        </div>
+                        @* Línea divisoria sutil *@
+                        <div class="h-px w-full bg-white/5 mb-2"></div>
+                        <p class="text-lg font-bold text-text-cream uppercase">
+                            @Html.DisplayFor(model => model.Nombre)
+                        </p>
+                    </div>
+
+                    @* Campo Departamento *@
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="material-symbols-outlined text-primary text-base">map</span>
+                            <span class="text-[10px] font-black text-white/40 uppercase tracking-widest">Departamento</span>
+                        </div>
+                        <div class="h-px w-full bg-white/5 mb-2"></div>
+                        <p class="text-lg font-bold text-text-cream uppercase">
+                            @Html.DisplayFor(model => model.Departamentos.Nombre)
+                        </p>
+                    </div>
+
+                </div>
+
+                @* Sección de Acciones - Mantengo mt-16 y flex original *@
+                <div class="mt-16 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-6">
+
+                    @* Botón Volver Sutil - Mantengo iconos y textos, cambio colores *@
+                    <a href="@Url.Action("Index")" class="group flex items-center gap-2.5 text-white/40 hover:text-text-cream transition-all no-underline">
+                        <span class="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform">arrow_left_alt</span>
+                        <span class="text-[10px] font-bold uppercase tracking-[0.2em]">Volver al Listado</span>
+                    </a>
+
+                    @* Botón Editar Formal - Mantengo rounded-lg y px-10 *@
+                    <a href="@Url.Action("Edit", new { id = Model.MunicipioID })" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary hover:bg-[#961010] text-text-cream px-10 py-3.5 rounded-lg font-bold shadow-lg shadow-black/20 transition-all no-underline text-[11px] uppercase tracking-widest">
+                        <span class="material-symbols-outlined text-lg">edit</span>
+                        Actualizar Información
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <style>
+        /* Asegurar que el fondo del body sea negro */
+        body {
+            background-color: #000000;
+        }
+
+        /* Estilo para los textos en crema como en Usuarios */
+        .text-text-cream {
+            color: #F5F5F5;
+        }
+    </style>
+}

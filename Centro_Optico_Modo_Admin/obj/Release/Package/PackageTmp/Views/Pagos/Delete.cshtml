@@ -1,0 +1,88 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Pagos
+
+@{
+    ViewBag.Title = "Delete";
+}
+
+<h2>Delete</h2>
+
+<h3>Are you sure you want to delete this?</h3>
+<div>
+    <h4>Pagos</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.PayPalOrderID)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.PayPalOrderID)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.TransaccionID)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.TransaccionID)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.EstadoPago)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.EstadoPago)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.MontoPagado)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.MontoPagado)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.FechaPago)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.FechaPago)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Activo)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Activo)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Metodos_Pago.Nombre)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Metodos_Pago.Nombre)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Pedidos.EstadoPedido)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Pedidos.EstadoPedido)
+        </dd>
+
+    </dl>
+
+    @using (Html.BeginForm()) {
+        @Html.AntiForgeryToken()
+
+        <div class="form-actions no-color">
+            <input type="submit" value="Delete" class="btn btn-default" /> |
+            @Html.ActionLink("Back to List", "Index")
+        </div>
+    }
+</div>

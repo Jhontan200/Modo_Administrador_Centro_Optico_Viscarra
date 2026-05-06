@@ -1,0 +1,301 @@
+﻿@model IEnumerable<Centro_Optico_Modo_Admin.Models.Productos>
+
+@{
+    ViewBag.Title = "Inventario de Productos";
+}
+
+<div class="space-y-6 bg-background-dark p-4 font-display min-h-screen text-white">
+
+    @* --- SISTEMA DE NOTIFICACIONES --- *@
+    @if (TempData["MensajeExito"] != null || TempData["Mensaje"] != null || TempData["MensajeError"] != null)
+    {
+        var mensaje = TempData["MensajeExito"] ?? TempData["Mensaje"] ?? TempData["MensajeError"];
+        string colorClass = TempData["MensajeExito"] != null ? "bg-green-900/20 text-green-400 border-green-800/30" :
+                           (TempData["MensajeError"] != null ? "bg-red-900/20 text-red-400 border-red-800/30" : "bg-blue-900/20 text-blue-400 border-blue-800/30");
+        string icon = TempData["MensajeExito"] != null ? "check_circle" : (TempData["MensajeError"] != null ? "warning" : "info");
+
+        <div id="notification-toast" class="flex items-center p-4 mb-6 border @colorClass shadow-xl relative overflow-hidden animate-fade-in" style="border-radius: 0px;">
+            <div id="toast-progress" class="absolute bottom-0 left-0 h-1 bg-current opacity-30 w-full" style="transition: width 5s linear;"></div>
+            <span class="material-symbols-outlined mr-3 text-[24px]">@icon</span>
+            <div class="flex flex-col">
+                <span class="text-[9px] font-black uppercase tracking-[0.2em] opacity-60">Sistema de Inventario</span>
+                <div class="text-xs font-bold uppercase tracking-[0.1em]">@mensaje</div>
+            </div>
+            <button onclick="this.parentElement.remove()" class="ml-auto p-1 hover:bg-white/5 rounded-full transition-colors">
+                <span class="material-symbols-outlined text-sm text-white/50">close</span>
+            </button>
+        </div>
+    }
+
+    @* Encabezado *@
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-extrabold uppercase tracking-tight">Inventario de Productos</h2>
+            <p class="text-white/60 font-medium text-sm">Panel de administración de existencias y recetas.</p>
+        </div>
+        <a href="@Url.Action("Create")" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-[#961010] text-white px-6 py-3 rounded-full shadow-lg transition-all transform hover:scale-105 no-underline">
+            <span class="material-symbols-outlined text-[20px]">add_box</span>
+            <span class="text-sm font-bold uppercase">Nuevo Producto</span>
+        </a>
+    </div>
+
+    @* --- CONTROLES DE BÚSQUEDA Y FILTRO --- *@
+    <div class="flex flex-col md:flex-row gap-4 items-center">
+        @* Buscador *@
+        <div class="w-full md:w-96 relative group">
+            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-white/20 group-focus-within:text-primary transition-colors">search</span>
+            <input type="text" id="globalSearch" placeholder="Buscar producto o marca..."
+                   class="w-full pl-10 pr-4 py-2.5 bg-dark-surface border border-white/10 rounded-full focus:ring-2 focus:ring-primary outline-none text-sm text-white transition-all">
+        </div>
+
+        @* Filtro de Tipo *@
+        <div class="w-full md:w-64 relative">
+            <select id="typeFilter" class="w-full appearance-none bg-dark-surface border border-white/10 rounded-full px-6 py-2.5 text-sm text-white/60 focus:text-white focus:border-primary outline-none cursor-pointer transition-all">
+                <option value="">TODOS LOS TIPOS</option>
+                <option value="GENERAL">GENERAL</option>
+                <option value="LENTE">LENTES</option>
+                <option value="MONTURA">MONTURAS</option>
+                <option value="CONTACTO">LENTES DE CONTACTO</option>
+            </select>
+            <span class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-white/20 pointer-events-none">expand_more</span>
+        </div>
+    </div>
+
+    @* TABLA *@
+    <div class="bg-dark-surface border border-white/10 overflow-x-auto shadow-sm">
+        <table class="w-full text-left border-collapse">
+            <thead class="bg-primary text-white">
+                <tr>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest">Producto</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">Marca</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">Tipo</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">Categoría</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">Precio</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">Stock</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">Receta</th>
+                    <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y divide-white/5 text-sm">
+                @foreach (var item in Model)
+                {
+                    @* Se agrega data-type para el filtrado exacto *@
+                    <tr class="hover:bg-white/5 transition-colors table-row"
+                        data-searchable="@item.Nombre @item.Marca @(item.Categorias?.Nombre ?? "")"
+                        data-type="@(item.TipoProducto ?? "GENERAL")">
+                        <td class="px-6 py-5">
+                            <div class="flex items-center gap-4">
+                                <div class="size-12 rounded bg-white/5 flex items-center justify-center border border-white/10 overflow-hidden shrink-0">
+                                    @if (!string.IsNullOrEmpty(item.ImagenUrl))
+                                    {
+                                        <img src="@item.ImagenUrl" class="w-full h-full object-cover" loading="lazy" />
+                                    }
+                                    else
+                                    {
+                                        <span class="material-symbols-outlined text-white/10">image</span>
+                                    }
+                                </div>
+                                <span class="font-bold text-white uppercase tracking-tight name-cell">@item.Nombre</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-5 text-center font-black text-primary text-[10px] uppercase">
+                            @(item.Marca ?? "S/M")
+                        </td>
+                        @* Nueva Columna: Tipo *@
+                        <td class="px-6 py-5 text-center">
+                            <span class="px-3 py-1 rounded-full border border-white/10 text-[9px] font-black uppercase tracking-tighter text-white/60 bg-white/[0.02]">
+                                @(item.TipoProducto ?? "GENERAL")
+                            </span>
+                        </td>
+                        <td class="px-6 py-5 text-center text-white/40 font-bold uppercase text-[10px]">
+                            @(item.Categorias?.Nombre ?? "General")
+                        </td>
+                        <td class="px-6 py-5 text-center font-mono text-green-400 font-bold">
+                            @string.Format("{0:C}", item.Precio)
+                        </td>
+                        <td class="px-6 py-5 text-center">
+                            <div class="flex flex-col items-center">
+                                <span class="font-bold text-base @(item.Stock <= 5 ? "text-red-500 animate-pulse" : "text-white")">@item.Stock</span>
+                                <span class="text-[9px] uppercase font-black opacity-40">Unidades</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-5 text-center">
+                            <button onclick="confirmarToggleReceta(@item.ProductoID, '@item.Nombre', @item.RequiereReceta.ToString().ToLower())"
+                                    class="p-2 rounded-lg transition-all @(item.RequiereReceta == true ? "text-amber-500 bg-amber-500/10 border border-amber-500/20" : "text-white/10 border border-transparent")">
+                                <span class="material-symbols-outlined text-[22px]">@(item.RequiereReceta == true ? "clinical_notes" : "check_circle")</span>
+                            </button>
+                        </td>
+                        <td class="px-6 py-5">
+                            <div class="flex justify-center gap-4">
+                                <a href="@Url.Action("Edit", new { id = item.ProductoID })" class="text-amber-400 hover:scale-110 transition-transform" title="Editar"><span class="material-symbols-outlined">edit</span></a>
+                                <a href="@Url.Action("Details", new { id = item.ProductoID })" class="text-blue-400 hover:scale-110 transition-transform" title="Detalles"><span class="material-symbols-outlined">visibility</span></a>
+                                <a href="@Url.Action("Delete", new { id = item.ProductoID })" class="text-primary hover:scale-110 transition-transform" title="Eliminar"><span class="material-symbols-outlined">delete</span></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @* Paginación *@
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-dark-surface p-6 border border-white/10 shadow-sm">
+        <span id="pageInfo" class="text-[10px] font-black text-white/40 uppercase tracking-widest"></span>
+        <div class="flex gap-2">
+            <button id="btnPrev" class="w-10 h-10 flex items-center justify-center border border-white/10 rounded-lg hover:bg-primary transition-colors disabled:opacity-20">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <div id="pageButtons" class="flex gap-2"></div>
+            <button id="btnNext" class="w-10 h-10 flex items-center justify-center border border-white/10 rounded-lg hover:bg-primary transition-colors disabled:opacity-20">
+                <span class="material-symbols-outlined">chevron_right</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Lógica del Toast ---
+            const toast = document.getElementById('notification-toast');
+            const progress = document.getElementById('toast-progress');
+            if (toast) {
+                setTimeout(() => { if (progress) progress.style.width = '0%'; }, 100);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-20px)';
+                    toast.style.transition = 'all 0.5s ease';
+                    setTimeout(() => toast.remove(), 500);
+                }, 5000);
+            }
+
+            // --- Paginación y Búsqueda Cruzada ---
+            let currentPage = 1;
+            const pageSize = 10;
+            let filteredRows = [];
+
+            const searchInput = document.getElementById('globalSearch');
+            const typeFilter = document.getElementById('typeFilter');
+            const allRows = Array.from(document.querySelectorAll('.table-row'));
+
+            function updateTable() {
+                const term = (searchInput.value || "").toLowerCase();
+                const type = (typeFilter.value || "").toUpperCase();
+
+                // Filtrado por ambos criterios: Texto y Tipo
+                filteredRows = allRows.filter(row => {
+                    const matchesSearch = row.getAttribute('data-searchable').toLowerCase().includes(term);
+                    const matchesType = type === "" || row.getAttribute('data-type') === type;
+                    return matchesSearch && matchesType;
+                });
+
+                allRows.forEach(row => row.style.display = 'none');
+
+                const totalPages = Math.ceil(filteredRows.length / pageSize);
+                if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+
+                const start = (currentPage - 1) * pageSize;
+                filteredRows.slice(start, start + pageSize).forEach(row => row.style.display = 'table-row');
+
+                renderPagination();
+            }
+
+            function renderPagination() {
+                const totalPages = Math.ceil(filteredRows.length / pageSize);
+                const container = document.getElementById('pageButtons');
+                const pageInfo = document.getElementById('pageInfo');
+                container.innerHTML = '';
+
+                const startReg = filteredRows.length > 0 ? (currentPage - 1) * pageSize + 1 : 0;
+                const endReg = Math.min(currentPage * pageSize, filteredRows.length);
+                pageInfo.innerText = `Mostrando ${startReg} - ${endReg} de ${filteredRows.length} registros`;
+
+                document.getElementById('btnPrev').disabled = currentPage === 1;
+                document.getElementById('btnNext').disabled = currentPage === totalPages || totalPages === 0;
+
+                for (let i = 1; i <= totalPages; i++) {
+                    if (totalPages > 5 && Math.abs(i - currentPage) > 2) continue;
+                    const btn = document.createElement('button');
+                    btn.innerText = i;
+                    btn.className = `w-10 h-10 flex items-center justify-center rounded-lg text-sm font-bold transition-all ${i === currentPage ? 'bg-primary text-white' : 'border border-white/10 text-white/40 hover:bg-white/5'}`;
+                    btn.onclick = () => { currentPage = i; updateTable(); };
+                    container.appendChild(btn);
+                }
+            }
+
+            // Listeners para filtros
+            searchInput.addEventListener('input', () => { currentPage = 1; updateTable(); });
+            typeFilter.addEventListener('change', () => { currentPage = 1; updateTable(); });
+
+            document.getElementById('btnPrev').onclick = () => { if (currentPage > 1) { currentPage--; updateTable(); } };
+            document.getElementById('btnNext').onclick = () => { if (currentPage * pageSize < filteredRows.length) { currentPage++; updateTable(); } };
+
+            updateTable();
+        });
+
+        function confirmarToggleReceta(id, nombre, estadoActual) {
+            const accionTexto = estadoActual ? "quitar la restricción de receta" : "exigir receta médica";
+
+            Swal.fire({
+                title: '<span style="color:#fff; font-weight:900;">CONFIRMAR CAMBIO</span>',
+                html: `<p style="color:#aaa">¿Deseas ${accionTexto} para <b>${nombre}</b>?</p>`,
+                background: '#0a0a0a',
+                showCancelButton: true,
+                confirmButtonColor: '#e11d48',
+                cancelButtonColor: '#333',
+                confirmButtonText: 'SÍ, CAMBIAR',
+                cancelButtonText: 'CANCELAR',
+                customClass: { popup: 'border border-white/10 rounded-none' }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("ToggleReceta", "Productos")',
+                        type: 'POST',
+                        data: { id: id },
+                        success: function (res) {
+                            if (res.success) {
+                                location.reload();
+                            } else {
+                                Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'No se pudo actualizar.', background: '#0a0a0a', color: '#fff' });
+                            }
+                        },
+                        error: function() {
+                            Swal.fire({ icon: 'error', title: 'Error', text: 'Error de conexión.', background: '#0a0a0a', color: '#fff' });
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+}
+
+<style>
+    .animate-fade-in {
+        animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Estilo para el Select de Filtro */
+    #typeFilter {
+        background-image: none; /* Quitamos la flecha por defecto para usar la de Google Icons */
+    }
+
+        #typeFilter option {
+            background-color: #111;
+            color: white;
+        }
+</style>

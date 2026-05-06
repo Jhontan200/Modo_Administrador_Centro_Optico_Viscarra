@@ -1,0 +1,420 @@
+﻿@model IEnumerable<Centro_Optico_Modo_Admin.Models.Gestion_VentasVM>
+
+@{
+    ViewBag.Title = "Gestión de Ventas";
+}
+
+<style>
+    /* Forzamos la desaparición de la flecha nativa y cualquier background de frameworks */
+    .select-clean {
+        -webkit-appearance: none !important;
+        -moz-appearance: none !important;
+        appearance: none !important;
+        background-image: none !important;
+    }
+        /* Para Internet Explorer */
+        .select-clean::-ms-expand {
+            display: none !important;
+        }
+
+    /* Estilo para los options del select en dark mode */
+    #filterEstadoPedido option, #filterEstadoPago option {
+        background-color: #0a0a0a;
+        color: white;
+    }
+
+    /* Animación suave para el fade-in de la tabla */
+    .animate-fade-in {
+        animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="space-y-6 bg-background-dark p-4 font-display min-h-screen text-white">
+    @* --- SISTEMA DE NOTIFICACIONES --- *@
+    @if (TempData["MensajeExito"] != null || TempData["MensajeError"] != null)
+    {
+        var esExito = TempData["MensajeExito"] != null;
+        var mensaje = TempData["MensajeExito"] ?? TempData["MensajeError"];
+        var colorClass = esExito ? "bg-green-900/20 text-green-400 border-green-800/30" : "bg-red-900/20 text-red-400 border-red-800/30";
+
+        <div id="notification-toast" class="flex items-center p-4 mb-6 border @colorClass shadow-xl relative overflow-hidden animate-fade-in" role="alert" style="border-radius: 0px;">
+            <div id="toast-progress" class="absolute bottom-0 left-0 h-1 bg-current opacity-30 w-full" style="transition: width 5s linear;"></div>
+            <span class="material-symbols-outlined mr-3 text-[24px]">@(esExito ? "check_circle" : "warning")</span>
+            <div class="flex flex-col">
+                <span class="text-[9px] font-black uppercase tracking-[0.2em] opacity-60">Sistema de Ventas</span>
+                <div class="text-xs font-bold uppercase tracking-[0.1em]">@mensaje</div>
+            </div>
+            <button onclick="this.parentElement.remove()" class="ml-auto p-1 hover:bg-white/5 rounded-full transition-colors">
+                <span class="material-symbols-outlined text-sm text-white/50">close</span>
+            </button>
+        </div>
+    }
+
+    @* Encabezado *@
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-extrabold uppercase tracking-tight">Gestión de Ventas</h2>
+            <p class="text-white/60 font-medium text-sm">Control centralizado de transacciones y estados comerciales.</p>
+        </div>
+        <a href="@Url.Action("Create")" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-[#961010] text-white px-6 py-3 rounded-full shadow-lg transition-all transform hover:scale-105 active:scale-95 no-underline">
+            <span class="material-symbols-outlined text-[20px]">add_shopping_cart</span>
+            <span class="text-sm font-bold uppercase px-2">Nueva Venta</span>
+        </a>
+    </div>
+
+    @* FILTRADORES Y BUSCADOR *@
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+        @* Buscador con "X" *@
+        <div class="md:col-span-2 relative flex items-center group">
+            <span class="material-symbols-outlined absolute left-3 text-white/20 group-focus-within:text-primary transition-colors pointer-events-none">search</span>
+            <input type="text" id="globalSearch" placeholder="Buscar por CI, Cliente o N° Pedido..."
+                   class="w-full pl-10 pr-10 py-2.5 bg-dark-surface border border-white/10 rounded-full focus:ring-2 focus:ring-primary outline-none transition-all text-sm text-white">
+            <button id="clearSearch" class="absolute right-3 hidden text-white/40 hover:text-primary transition-colors">
+                <span class="material-symbols-outlined text-sm">close</span>
+            </button>
+        </div>
+
+        @* Filtro Estado Pedido *@
+        <div class="relative">
+            <label class="block text-[10px] font-black uppercase text-white/40 mb-1 ml-3 tracking-widest">Estado Pedido</label>
+            <div class="relative flex items-center">
+                <select id="filterEstadoPedido" class="select-clean w-full px-6 py-2.5 bg-dark-surface border border-white/10 rounded-full outline-none text-sm cursor-pointer focus:border-primary text-white/60 focus:text-white pr-10">
+                    <option value="">TODOS</option>
+                    <option value="PROCESANDO">PROCESANDO</option>
+                    <option value="ENVIADO">ENVIADO</option>
+                    <option value="ENTREGADO">ENTREGADO</option>
+                    <option value="CANCELADO">CANCELADO</option>
+                </select>
+                <span class="material-symbols-outlined absolute right-4 text-white/20 pointer-events-none text-[20px]">expand_more</span>
+            </div>
+        </div>
+
+        @* Filtro Estado Pago *@
+        <div class="relative">
+            <label class="block text-[10px] font-black uppercase text-white/40 mb-1 ml-3 tracking-widest">Estado Pago</label>
+            <div class="relative flex items-center">
+                <select id="filterEstadoPago" class="select-clean w-full px-6 py-2.5 bg-dark-surface border border-white/10 rounded-full outline-none text-sm cursor-pointer focus:border-primary text-white/60 focus:text-white pr-10">
+                    <option value="">TODOS</option>
+                    <option value="PENDIENTE">PENDIENTE</option>
+                    <option value="PAGADO">PAGADO</option>
+                    <option value="RECHAZADO">RECHAZADO</option>
+                </select>
+                <span class="material-symbols-outlined absolute right-4 text-white/20 pointer-events-none text-[20px]">expand_more</span>
+            </div>
+        </div>
+
+        @* Botón Resetear *@
+        <button id="btnResetFilters" class="flex items-center justify-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 text-white/60 rounded-full transition-all group border border-white/10">
+            <span class="material-symbols-outlined text-[18px] group-hover:rotate-180 transition-transform duration-500">restart_alt</span>
+            <span class="text-[10px] font-black uppercase tracking-widest">Limpiar</span>
+        </button>
+    </div>
+
+    @* TABLA *@
+    <div id="tab-content" class="animate-fade-in">
+        <div class="bg-dark-surface border border-white/10 overflow-x-auto shadow-sm">
+            <table class="w-full border-collapse data-table text-left">
+                <thead class="bg-primary text-white">
+                    <tr>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">N° Pedido</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest">Cliente</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">Fecha</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">Total</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">Estado Pedido</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">Estado Pago</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase tracking-widest text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody" class="divide-y divide-white/5 text-sm">
+                    @foreach (var item in Model)
+                    {
+                        var estP = item.Pedido.EstadoPedido?.ToUpper() ?? "PROCESANDO";
+                        var estPago = item.Pago?.EstadoPago?.ToUpper() ?? "PENDIENTE";
+
+                        <tr class="hover:bg-white/5 transition-colors table-row"
+                            data-searchable="@item.Pedido.PedidoID @item.DocumentoIdentidad @item.NombreClienteCompleto"
+                            data-estado-pedido="@estP"
+                            data-estado-pago="@estPago">
+                            <td class="px-6 py-4 font-mono text-primary font-bold text-center">#@item.Pedido.PedidoID</td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white uppercase tracking-tight name-cell">@item.NombreClienteCompleto</span>
+                                    <span class="text-[10px] text-white/40 font-black tracking-tighter ci-cell">CI: @item.DocumentoIdentidad</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center text-white/60 font-medium">
+                                @(item.Pedido.Fecha.HasValue ? item.Pedido.Fecha.Value.ToString("dd/MM/yyyy") : "N/A")
+                            </td>
+                            <td class="px-6 py-4 text-center font-black text-green-400 font-mono">
+                                $@item.Pedido.Total.ToString("N2")
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                @{
+                                    var colP = estP == "ENTREGADO" ? "bg-green-500/20 text-green-400 border-green-500/30" :
+                                               estP == "CANCELADO" ? "bg-red-500/20 text-red-400 border-red-500/30" :
+                                               estP == "ENVIADO" ? "bg-blue-500/20 text-blue-400 border-blue-500/30" :
+                                               "bg-amber-500/20 text-amber-400 border-amber-500/30";
+                                }
+                                <span class="px-3 py-1 rounded-full text-[9px] font-black uppercase border @colP">@estP</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                @{
+                                    var colPago = estPago == "PAGADO" ? "text-green-400" : estPago == "RECHAZADO" ? "text-red-400" : "text-amber-400";
+                                }
+                                <div class="flex flex-col items-center">
+                                    <span class="text-[10px] font-black uppercase @colPago">@estPago</span>
+                                    <span class="text-[8px] uppercase opacity-30 font-bold">Transacción</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex justify-center items-center gap-3">
+                                    @* EDITAR *@
+                                    <a href="@Url.Action("Edit", "Ventas", new { id = item.Pedido.PedidoID })" class="text-amber-400 hover:scale-110 transition-transform" title="Editar">
+                                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                                    </a>
+
+                                    @* DETALLES *@
+                                    <a href="@Url.Action("Details", "Ventas", new { id = item.Pedido.PedidoID })" class="text-blue-400 hover:scale-110 transition-transform" title="Detalles">
+                                        <span class="material-symbols-outlined text-[20px]">visibility</span>
+                                    </a>
+
+                                    @* ELIMINAR *@
+                                    <a href="@Url.Action("Delete", "Ventas", new { id = item.Pedido.PedidoID })" class="text-primary hover:scale-110 transition-transform" title="Eliminar">
+                                        <span class="material-symbols-outlined text-[20px]">delete</span>
+                                    </a>
+
+                                    @* CAMBIAR ESTADOS *@
+                                    <div class="relative inline-block text-left dropdown-container">
+                                        <button onclick="toggleDropdown(this)" class="p-1.5 text-white/20 hover:bg-primary hover:text-white rounded-lg transition-all flex items-center border border-white/10">
+                                            <span class="material-symbols-outlined text-[18px]">tune</span>
+                                        </button>
+
+                                        <div class="dropdown-menu absolute right-0 mt-2 w-[320px] bg-[#0f0f0f] border border-white/10 shadow-2xl hidden z-50 overflow-hidden rounded-none">
+                                            <div class="flex divide-x divide-white/5">
+                                                @* COLUMNA PEDIDO *@
+                                                <div class="w-1/2">
+                                                    <div class="bg-white/5 px-3 py-2 border-b border-white/5">
+                                                        <span class="text-[9px] font-black uppercase text-white/40">Logística</span>
+                                                    </div>
+                                                    @using (Html.BeginForm("CambiarEstado", "Ventas", FormMethod.Post))
+                                                    {
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="pedidoId" value="@item.Pedido.PedidoID" />
+                                                        <button type="submit" name="nuevoEstado" value="PROCESANDO" class="w-full text-left px-3 py-2.5 text-[9px] font-bold uppercase hover:bg-amber-500/10 text-amber-500 transition-colors flex items-center justify-between">
+                                                            Procesando <span class="material-symbols-outlined text-xs">sync</span>
+                                                        </button>
+                                                        <button type="submit" name="nuevoEstado" value="ENVIADO" class="w-full text-left px-3 py-2.5 text-[9px] font-bold uppercase hover:bg-blue-500/10 text-blue-500 transition-colors flex items-center justify-between border-t border-white/5">
+                                                            Enviado <span class="material-symbols-outlined text-xs">local_shipping</span>
+                                                        </button>
+                                                        <button type="submit" name="nuevoEstado" value="ENTREGADO" class="w-full text-left px-3 py-2.5 text-[9px] font-bold uppercase hover:bg-green-500/10 text-green-500 transition-colors flex items-center justify-between border-t border-white/5">
+                                                            Entregado <span class="material-symbols-outlined text-xs">done_all</span>
+                                                        </button>
+                                                        <button type="submit" name="nuevoEstado" value="CANCELADO" class="w-full text-left px-3 py-2.5 text-[9px] font-bold uppercase hover:bg-red-500/10 text-red-500 transition-colors flex items-center justify-between border-t border-white/5">
+                                                            Cancelado <span class="material-symbols-outlined text-xs">close</span>
+                                                        </button>
+                                                    }
+                                                </div>
+
+                                                @* COLUMNA PAGO *@
+                                                <div class="w-1/2">
+                                                    <div class="bg-white/5 px-3 py-2 border-b border-white/5">
+                                                        <span class="text-[9px] font-black uppercase text-white/40">Cobranza</span>
+                                                    </div>
+                                                    @using (Html.BeginForm("CambiarEstadoPago", "Ventas", FormMethod.Post))
+                                                    {
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="pedidoId" value="@item.Pedido.PedidoID" />
+                                                        <button type="submit" name="nuevoEstado" value="PENDIENTE" class="w-full text-left px-3 py-2.5 text-[9px] font-bold uppercase hover:bg-amber-500/10 text-amber-500 transition-colors flex items-center justify-between">
+                                                            Pendiente <span class="material-symbols-outlined text-xs">hourglass_empty</span>
+                                                        </button>
+                                                        <button type="submit" name="nuevoEstado" value="PAGADO" class="w-full text-left px-3 py-2.5 text-[9px] font-bold uppercase hover:bg-green-500/10 text-green-500 transition-colors flex items-center justify-between border-t border-white/5">
+                                                            Pagado <span class="material-symbols-outlined text-xs">payments</span>
+                                                        </button>
+                                                        <button type="submit" name="nuevoEstado" value="RECHAZADO" class="w-full text-left px-3 py-2.5 text-[9px] font-bold uppercase hover:bg-red-500/10 text-red-500 transition-colors flex items-center justify-between border-t border-white/5">
+                                                            Rechazado <span class="material-symbols-outlined text-xs">error</span>
+                                                        </button>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @* PAGINACIÓN *@
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-dark-surface p-6 border border-white/10 shadow-sm">
+        <div id="pageInfo" class="text-[10px] font-black text-white/40 uppercase tracking-widest"></div>
+        <div class="flex items-center gap-2">
+            <button id="btnPrev" class="w-10 h-10 flex items-center justify-center border border-white/10 rounded-lg hover:bg-primary transition-colors disabled:opacity-20 text-white">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <div id="pageButtons" class="flex items-center gap-2"></div>
+            <button id="btnNext" class="w-10 h-10 flex items-center justify-center border border-white/10 rounded-lg hover:bg-primary transition-colors disabled:opacity-20 text-white">
+                <span class="material-symbols-outlined">chevron_right</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        function toggleDropdown(button) {
+            const currentMenu = button.nextElementSibling;
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                if (menu !== currentMenu) menu.classList.add('hidden');
+            });
+            currentMenu.classList.toggle('hidden');
+        }
+
+        window.addEventListener('click', function (e) {
+            if (!e.target.closest('.dropdown-container')) {
+                document.querySelectorAll('.dropdown-menu').forEach(menu => menu.classList.add('hidden'));
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Notificaciones
+            const toast = document.getElementById('notification-toast');
+            const progress = document.getElementById('toast-progress');
+            if (toast) {
+                setTimeout(() => { if (progress) progress.style.width = '0%'; }, 100);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-20px)';
+                    toast.style.transition = 'all 0.5s ease';
+                    setTimeout(() => toast.remove(), 500);
+                }, 5000);
+            }
+
+            let currentPage = 1;
+            const pageSize = 10;
+            let filteredRows = [];
+
+            const searchInput = document.getElementById('globalSearch');
+            const clearSearchBtn = document.getElementById('clearSearch');
+            const filterPed = document.getElementById('filterEstadoPedido');
+            const filterPag = document.getElementById('filterEstadoPago');
+            const btnReset = document.getElementById('btnResetFilters');
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+
+            function applyFilters() {
+                const term = (searchInput.value || "").toLowerCase();
+                const pedVal = filterPed.value;
+                const pagVal = filterPag.value;
+
+                clearSearchBtn.classList.toggle('hidden', term === "");
+
+                const allRows = document.querySelectorAll('.table-row');
+                filteredRows = [];
+
+                allRows.forEach(row => {
+                    const text = (row.getAttribute('data-searchable') || "").toLowerCase();
+                    const rowPed = row.getAttribute('data-estado-pedido');
+                    const rowPag = row.getAttribute('data-estado-pago');
+
+                    const matchesSearch = text.includes(term);
+                    const matchesPed = pedVal === "" || rowPed === pedVal;
+                    const matchesPag = pagVal === "" || rowPag === pagVal;
+
+                    const nameCell = row.querySelector('.name-cell');
+                    const ciCell = row.querySelector('.ci-cell');
+
+                    if (nameCell) nameCell.innerHTML = nameCell.innerText;
+                    if (ciCell) ciCell.innerHTML = ciCell.innerText;
+
+                    if (matchesSearch && matchesPed && matchesPag) {
+                        filteredRows.push(row);
+                        if (term !== "") {
+                            highlight(nameCell, term);
+                            highlight(ciCell, term);
+                        }
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                currentPage = 1;
+                updateDisplay();
+            }
+
+            function highlight(el, term) {
+                if (!el) return;
+                const inner = el.innerText;
+                const re = new RegExp(`(${term})`, "gi");
+                el.innerHTML = inner.replace(re, `<span class="bg-primary/30 text-primary font-black px-0.5">$1</span>`);
+            }
+
+            function updateDisplay() {
+                const start = (currentPage - 1) * pageSize;
+                const end = start + pageSize;
+                document.querySelectorAll('.table-row').forEach(r => r.style.display = 'none');
+                filteredRows.forEach((r, i) => { if (i >= start && i < end) r.style.display = 'table-row'; });
+                updateControls();
+            }
+
+            function updateControls() {
+                const total = Math.ceil(filteredRows.length / pageSize);
+                const pageButtons = document.getElementById('pageButtons');
+                const info = document.getElementById('pageInfo');
+
+                pageButtons.innerHTML = '';
+                const startR = filteredRows.length > 0 ? (currentPage - 1) * pageSize + 1 : 0;
+                const endR = Math.min(currentPage * pageSize, filteredRows.length);
+                info.innerText = `REGISTROS ${startR} - ${endR} DE ${filteredRows.length}`;
+
+                btnPrev.disabled = (currentPage === 1);
+                btnNext.disabled = (currentPage === total || total === 0);
+
+                for (let i = 1; i <= total; i++) {
+                    if (total > 5 && Math.abs(i - currentPage) > 2) continue;
+                    const b = document.createElement('button');
+                    b.innerText = i;
+                    b.className = `w-10 h-10 flex items-center justify-center rounded-lg text-[10px] font-black transition-all ${i === currentPage ? 'bg-primary text-white shadow-lg' : 'hover:bg-white/5 text-white/40 border border-white/10'}`;
+                    b.onclick = () => { currentPage = i; updateDisplay(); };
+                    pageButtons.appendChild(b);
+                }
+            }
+
+            searchInput.addEventListener('input', applyFilters);
+            filterPed.addEventListener('change', applyFilters);
+            filterPag.addEventListener('change', applyFilters);
+
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = "";
+                applyFilters();
+                searchInput.focus();
+            });
+
+            btnReset.addEventListener('click', () => {
+                searchInput.value = "";
+                filterPed.value = "";
+                filterPag.value = "";
+                applyFilters();
+            });
+
+            btnPrev.addEventListener('click', () => { if (currentPage > 1) { currentPage--; updateDisplay(); } });
+            btnNext.addEventListener('click', () => { if (currentPage * pageSize < filteredRows.length) { currentPage++; updateDisplay(); } });
+
+            applyFilters();
+        });
+    </script>
+}

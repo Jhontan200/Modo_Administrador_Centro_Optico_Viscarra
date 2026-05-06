@@ -1,0 +1,242 @@
+﻿@model IEnumerable<Centro_Optico_Modo_Admin.Models.Recetas>
+
+@{
+    ViewBag.Title = "Gestión de Recetas";
+}
+
+<div class="space-y-6 bg-background-dark p-4">
+
+    @* --- SISTEMA DE NOTIFICACIONES UNIFICADO --- *@
+    @if (TempData["MensajeExito"] != null || TempData["Mensaje"] != null || TempData["MensajeError"] != null)
+    {
+        var mensaje = TempData["MensajeExito"] ?? TempData["Mensaje"] ?? TempData["MensajeError"];
+        string colorClass = "bg-blue-900/20 text-blue-400 border-blue-800/30";
+        string icon = "info";
+
+        if (TempData["MensajeExito"] != null)
+        {
+            colorClass = "bg-green-900/20 text-green-400 border-green-800/30";
+            icon = "check_circle";
+        }
+        else if (TempData["MensajeError"] != null)
+        {
+            colorClass = "bg-red-900/20 text-red-400 border-red-800/30";
+            icon = "warning";
+        }
+
+        <div id="notification-toast" class="flex items-center p-4 mb-6 border @colorClass shadow-xl relative overflow-hidden" role="alert" style="border-radius: 0px;">
+            <div id="toast-progress" class="absolute bottom-0 left-0 h-1 bg-current opacity-30 w-full" style="transition: width 5s linear;"></div>
+            <span class="material-symbols-outlined mr-3 text-[24px]">@icon</span>
+            <div class="flex flex-col">
+                <span class="text-[9px] font-black uppercase tracking-[0.2em] opacity-60">Sistema de Control</span>
+                <div class="text-xs font-bold uppercase tracking-[0.1em] antialiased">@mensaje</div>
+            </div>
+            <button onclick="this.parentElement.remove()" class="ml-auto p-1 hover:bg-white/5 rounded-full transition-colors">
+                <span class="material-symbols-outlined text-sm text-white/50">close</span>
+            </button>
+        </div>
+    }
+
+    @* Encabezado *@
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-extrabold text-white uppercase tracking-tight">Gestión de Recetas</h2>
+            <p class="text-white/60 font-medium text-sm">Historial clínico y parámetros ópticos de los pacientes.</p>
+        </div>
+        <a href="@Url.Action("Create")" class="inline-flex items-center justify-center gap-2 bg-primary hover:bg-[#961010] text-white px-6 py-3 rounded-full shadow-lg transition-all transform hover:scale-105 active:scale-95 no-underline">
+            <span class="material-symbols-outlined text-[20px]">add_circle</span>
+            <span class="text-sm font-bold uppercase">Nueva Receta</span>
+        </a>
+    </div>
+
+    @* Buscador *@
+    <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+        <div class="w-full md:w-80 relative flex items-center group">
+            <span class="material-symbols-outlined absolute left-3 text-white/20 group-focus-within:text-primary transition-colors pointer-events-none">search</span>
+            <input type="text" id="globalSearch" placeholder="Buscar por paciente o CI..."
+                   class="w-full pl-10 pr-10 py-2.5 bg-dark-surface border border-white/10 rounded-full focus:ring-2 focus:ring-primary outline-none transition-all text-sm leading-none text-white placeholder:text-white/20">
+            <button onclick="clearSearch()" id="btnClearSearch" class="hidden absolute right-3 flex items-center justify-center text-white/20 hover:text-primary transition-colors">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+    </div>
+
+    @* TABLA - ESTILO DARK SURFACE *@
+    <div id="tab-content" class="animate-fade-in">
+        <div class="bg-dark-surface border border-white/10 overflow-x-auto shadow-sm">
+            <table class="w-full text-left border-collapse data-table">
+                <thead class="bg-primary">
+                    <tr>
+                        <th class="px-4 py-4 text-xs font-bold uppercase text-white w-16 tracking-widest text-center">ID</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-white tracking-widest">Paciente</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-white tracking-widest text-center">Graduación (OD / OI)</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-white tracking-widest text-center">D.P.</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-white tracking-widest text-center">Emisión</th>
+                        <th class="px-6 py-4 text-xs font-bold uppercase text-white text-center tracking-widest">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody" class="divide-y divide-white/5 text-sm">
+                    @foreach (var item in Model)
+                    {
+                        var dp = item.Usuarios.Datos_Personales.FirstOrDefault();
+                        string nombreCompleto = dp != null ? $"{dp.Nombres} {dp.ApellidoPaterno} {dp.ApellidoMaterno}" : "Sin Datos";
+                        string ciPaciente = dp != null ? dp.CI : "S/N";
+
+                        <tr class="hover:bg-white/5 transition-colors table-row" data-searchable="@nombreCompleto @ciPaciente">
+                            <td class="px-4 py-4 font-mono text-white/20 text-center">@item.RecetaID</td>
+                            <td class="px-6 py-4">
+                                <div class="flex flex-col">
+                                    <span class="font-bold text-white name-cell uppercase tracking-tight">@nombreCompleto</span>
+                                    <span class="text-[10px] text-white/40 font-black dept-cell">CI: @ciPaciente</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center font-mono text-[11px]">
+                                <div class="flex flex-col gap-1">
+                                    <span class="text-white/60"><b class="text-primary/70">OD:</b> @item.OjoDerecho_Esfera | @item.OjoDerecho_Cilindro | @item.OjoDerecho_Eje°</span>
+                                    <span class="text-white/60"><b class="text-primary/70">OI:</b> @item.OjoIzquierdo_Esfera | @item.OjoIzquierdo_Cilindro | @item.OjoIzquierdo_Eje°</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="px-2 py-1 bg-white/5 border border-white/10 text-white text-[10px] font-black rounded">@item.DistanciaPupilar mm</span>
+                            </td>
+                            <td class="px-6 py-4 text-center font-bold text-white/60 text-xs">
+                                @(item.FechaEmision.HasValue ? item.FechaEmision.Value.ToString("dd/MM/yyyy") : "-")
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="flex justify-center gap-6">
+                                    <a href="@Url.Action("Edit", new { id = item.RecetaID })" class="p-1 text-amber-500 hover:scale-110 transition-transform" title="Editar">
+                                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                                    </a>
+                                    <a href="@Url.Action("Details", new { id = item.RecetaID })" class="p-1 text-blue-400 hover:scale-110 transition-transform" title="Ver Detalles">
+                                        <span class="material-symbols-outlined text-[20px]">visibility</span>
+                                    </a>
+                                    <a href="@Url.Action("Delete", new { id = item.RecetaID })" class="p-1 text-primary hover:scale-110 transition-transform" title="Eliminar">
+                                        <span class="material-symbols-outlined text-[20px]">delete</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @* Paginación *@
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-dark-surface p-6 border border-white/10 shadow-sm">
+        <span id="pageInfo" class="text-xs font-bold text-white/60 uppercase tracking-widest"></span>
+        <div class="flex gap-2">
+            <button id="btnPrev" class="w-10 h-10 flex items-center justify-center border border-white/10 rounded-lg hover:bg-primary text-white disabled:opacity-20 transition-all">
+                <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <div id="pageButtons" class="flex gap-2"></div>
+            <button id="btnNext" class="w-10 h-10 flex items-center justify-center border border-white/10 rounded-lg hover:bg-primary text-white disabled:opacity-20 transition-all">
+                <span class="material-symbols-outlined">chevron_right</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // --- Toast Logic ---
+            const toast = document.getElementById('notification-toast');
+            const progress = document.getElementById('toast-progress');
+            if (toast) {
+                setTimeout(() => { if (progress) progress.style.width = '0%'; }, 100);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-20px)';
+                    toast.style.transition = 'all 0.5s ease';
+                    setTimeout(() => toast.remove(), 500);
+                }, 5000);
+            }
+
+            // --- Pagination & Search Logic ---
+            let currentPage = 1;
+            const pageSize = 10;
+            let filteredRows = [];
+
+            const searchInput = document.getElementById('globalSearch');
+            const btnClear = document.getElementById('btnClearSearch');
+            const btnPrev = document.getElementById('btnPrev');
+            const btnNext = document.getElementById('btnNext');
+
+            function filterData() {
+                const searchTerm = (searchInput.value || "").toLowerCase();
+                if (btnClear) btnClear.classList.toggle('hidden', searchTerm === "");
+
+                const allRows = document.querySelectorAll('.table-row');
+                filteredRows = [];
+
+                allRows.forEach(row => {
+                    const searchable = row.getAttribute('data-searchable').toLowerCase();
+                    const nameCell = row.querySelector('.name-cell');
+                    const deptCell = row.querySelector('.dept-cell');
+
+                    nameCell.innerHTML = nameCell.innerText;
+                    deptCell.innerHTML = deptCell.innerText;
+
+                    if (searchable.includes(searchTerm)) {
+                        filteredRows.push(row);
+                        if (searchTerm !== "") {
+                            highlight(nameCell, searchTerm);
+                            highlight(deptCell, searchTerm);
+                        }
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+                currentPage = 1;
+                updateTableDisplay();
+            }
+
+            function highlight(element, term) {
+                const text = element.innerText;
+                const re = new RegExp(`(${term})`, "gi");
+                element.innerHTML = text.replace(re, `<span class="bg-primary/40 text-white font-black px-0.5 rounded">$1</span>`);
+            }
+
+            function updateTableDisplay() {
+                const start = (currentPage - 1) * pageSize;
+                const end = start + pageSize;
+                document.querySelectorAll('.table-row').forEach(row => row.style.display = 'none');
+                filteredRows.forEach((row, index) => {
+                    if (index >= start && index < end) row.style.display = 'table-row';
+                });
+                updatePaginationControls();
+            }
+
+            function updatePaginationControls() {
+                const totalPages = Math.ceil(filteredRows.length / pageSize);
+                const pageButtons = document.getElementById('pageButtons');
+                const pageInfo = document.getElementById('pageInfo');
+
+                pageButtons.innerHTML = '';
+                const startReg = filteredRows.length > 0 ? (currentPage - 1) * pageSize + 1 : 0;
+                const endReg = Math.min(currentPage * pageSize, filteredRows.length);
+                pageInfo.innerText = `Mostrando ${startReg} - ${endReg} de ${filteredRows.length} registros`;
+
+                btnPrev.disabled = currentPage === 1;
+                btnNext.disabled = (currentPage === totalPages || totalPages === 0);
+
+                for (let i = 1; i <= totalPages; i++) {
+                    if (totalPages > 5 && Math.abs(i - currentPage) > 2) continue;
+                    const btn = document.createElement('button');
+                    btn.innerText = i;
+                    btn.className = `w-10 h-10 flex items-center justify-center rounded-lg text-sm font-bold transition-all ${i === currentPage ? 'bg-primary text-white' : 'border border-white/10 text-white/60 hover:bg-white/5'}`;
+                    btn.onclick = () => { currentPage = i; updateTableDisplay(); };
+                    pageButtons.appendChild(btn);
+                }
+            }
+
+            window.clearSearch = () => { searchInput.value = ""; filterData(); searchInput.focus(); };
+            searchInput.addEventListener('keyup', filterData);
+            btnPrev.addEventListener('click', () => { if (currentPage > 1) { currentPage--; updateTableDisplay(); } });
+            btnNext.addEventListener('click', () => { if (currentPage * pageSize < filteredRows.length) { currentPage++; updateTableDisplay(); } });
+
+            filterData();
+        });
+    </script>
+}

@@ -1,0 +1,184 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Productos
+
+@{
+    ViewBag.Title = "Detalles del Producto";
+}
+
+<div class="min-h-screen bg-[#070707] p-4 lg:p-12 font-display animate-fade-in text-white">
+
+    @* --- CABECERA --- *@
+    <div class="max-w-6xl mx-auto mb-10 flex flex-col md:flex-row md:items-end justify-between gap-6 px-4">
+        <div>
+            <div class="flex items-center gap-3 mb-2">
+                <span class="w-12 h-[2px] bg-[#e11d48]"></span>
+                <p class="text-[10px] font-black uppercase tracking-[0.4em] text-white/40">Terminal de Consulta</p>
+            </div>
+            <h2 class="text-4xl font-extrabold uppercase tracking-tighter italic">
+                <span class="text-white">Ficha de</span> <span class="text-[#e11d48]">Producto</span>
+            </h2>
+        </div>
+
+        <div class="flex gap-4">
+            <a href="@Url.Action("Index")" class="flex items-center gap-3 text-white/40 hover:text-white transition-all no-underline group">
+                <div class="size-10 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-white/5 transition-all">
+                    <span class="material-symbols-outlined text-sm">arrow_back</span>
+                </div>
+                <span class="text-[10px] font-black uppercase tracking-widest">Volver</span>
+            </a>
+
+            <a href="@Url.Action("Edit", new { id = Model.ProductoID })" class="bg-white/5 border border-white/10 hover:border-[#e11d48] hover:text-[#e11d48] px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all flex items-center gap-2">
+                <span class="material-symbols-outlined text-sm">edit</span> Editar Registro
+            </a>
+        </div>
+    </div>
+
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+        @* --- COLUMNA IZQUIERDA: MULTIMEDIA --- *@
+        <div class="lg:col-span-4 space-y-6">
+            <div class="bg-[#111111] border border-white/5 p-6 rounded-[2.5rem] shadow-2xl group">
+                <div class="relative aspect-square w-full bg-black rounded-[2rem] border border-white/5 flex items-center justify-center mb-6 overflow-hidden">
+                    @if (!string.IsNullOrEmpty(Model.ImagenUrl))
+                    {
+                        <img id="imgPreview" src="@Model.ImagenUrl" class="w-full h-full object-contain" />
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-all flex items-center justify-center backdrop-blur-sm">
+                            <button type="button" onclick="openZoom()" class="bg-white text-black px-6 py-2 rounded-full text-[10px] font-black uppercase tracking-[0.2em] hover:bg-[#e11d48] hover:text-white transition-all transform translate-y-4 group-hover:translate-y-0">
+                                <span class="material-symbols-outlined align-middle mr-1 text-sm">fullscreen</span> Ampliar
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-white/10 flex flex-col items-center gap-2">
+                            <span class="material-symbols-outlined text-5xl">image_not_supported</span>
+                            <p class="text-[8px] font-black uppercase">Sin Multimedia</p>
+                        </div>
+                    }
+                </div>
+
+                <div class="space-y-4 px-2 pb-2">
+                    <div class="flex justify-between items-center border-b border-white/5 pb-4">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-white/30">Precio Unitario</span>
+                        <span class="text-2xl font-mono text-green-400 font-bold">$@Model.Precio</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-white/30">Stock Actual</span>
+                        <span class="text-lg font-mono @(Model.Stock <= 5 ? "text-[#e11d48]" : "text-white")">@Model.Stock UNIDADES</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @* --- COLUMNA DERECHA: DATOS --- *@
+        <div class="lg:col-span-8 space-y-6">
+            <div class="bg-[#111111] border border-white/5 p-8 lg:p-10 rounded-[2.5rem] shadow-2xl relative overflow-hidden min-h-full flex flex-col">
+                @* Badge de Categoría *@
+                <div class="self-start mb-6 bg-[#e11d48]/10 border border-[#e11d48]/20 px-4 py-1 rounded-full">
+                    <span class="text-[9px] font-black text-[#e11d48] uppercase tracking-widest">@Model.Categorias.Nombre</span>
+                </div>
+
+                <div class="mb-8">
+                    <h3 class="text-[10px] font-black uppercase tracking-[0.3em] text-[#e11d48] mb-2 italic">Especificaciones</h3>
+                    <h1 class="text-4xl font-black uppercase leading-tight tracking-tighter">@Model.Nombre</h1>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10">
+                    <div class="space-y-1">
+                        <p class="text-[9px] font-black uppercase text-white/20 tracking-widest">Marca / Fabricante</p>
+                        <p class="text-xl font-bold uppercase border-l-2 border-[#e11d48] pl-4">@Model.Marca</p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[9px] font-black uppercase text-white/20 tracking-widest">Clasificación</p>
+                        <p class="text-xl font-bold uppercase border-l-2 border-[#e11d48] pl-4">@Model.TipoProducto</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4 flex-grow">
+                    <p class="text-[9px] font-black uppercase text-white/20 tracking-widest">Descripción Técnica</p>
+                    <div class="bg-white/[0.02] border border-white/5 rounded-3xl p-6 text-white/60 leading-relaxed text-sm italic">
+                        "@Model.Descripcion"
+                    </div>
+                </div>
+
+                @* Estados en la parte inferior del bloque principal para más orden *@
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-10">
+                    <div class="bg-black/40 rounded-2xl p-4 flex items-center justify-between border border-white/5">
+                        <span class="text-[9px] font-black uppercase text-white/30 tracking-widest">Receta</span>
+                        <span class="text-[10px] font-bold uppercase @(Model.RequiereReceta == true ? "text-[#e11d48]" : "text-white/60")">
+                            @(Model.RequiereReceta == true ? "Control Crítico" : "Venta Libre")
+                        </span>
+                    </div>
+                    <div class="bg-black/40 rounded-2xl p-4 flex items-center justify-between border border-white/5">
+                        <span class="text-[9px] font-black uppercase text-white/30 tracking-widest">Estado</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold uppercase @(Model.Activo == true ? "text-green-500" : "text-[#e11d48]")">
+                                @(Model.Activo == true ? "Online" : "Fuera de Catálogo")
+                            </span>
+                            <div class="size-2 rounded-full @(Model.Activo == true ? "bg-green-500 animate-pulse shadow-[0_0_8px_rgba(34,197,94,0.6)]" : "bg-[#e11d48]")"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* --- MODAL DE ZOOM --- *@
+<div id="zoomModal" class="fixed inset-0 z-[100] hidden bg-black/98 flex items-center justify-center animate-fade-in" onclick="closeZoom()">
+    <button class="absolute top-10 right-10 text-white/30 hover:text-[#e11d48] transition-colors">
+        <span class="material-symbols-outlined text-5xl">close</span>
+    </button>
+    <div id="imgWrapper" class="relative overflow-hidden w-[85%] h-[85%] rounded-[3rem] flex items-center justify-center bg-black/50" onclick="event.stopPropagation()">
+        <img id="imgZoomed" src="@Model.ImagenUrl" class="max-w-full max-h-full object-contain transition-transform duration-200 ease-out pointer-events-auto" />
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const zoomModal = document.getElementById('zoomModal');
+        const imgZoomed = document.getElementById('imgZoomed');
+        const imgPreview = document.getElementById('imgPreview');
+
+        function openZoom() {
+            if (imgPreview && imgPreview.src) {
+                zoomModal.classList.replace('hidden', 'flex');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeZoom() {
+            zoomModal.classList.replace('flex', 'hidden');
+            imgZoomed.style.transform = 'scale(1)';
+            document.body.style.overflow = 'auto';
+        }
+
+        imgZoomed.addEventListener('mousemove', (e) => {
+            const rect = imgZoomed.getBoundingClientRect();
+            const x = ((e.clientX - rect.left) / rect.width) * 100;
+            const y = ((e.clientY - rect.top) / rect.height) * 100;
+            imgZoomed.style.transformOrigin = `${x}% ${y}%`;
+            imgZoomed.style.transform = 'scale(2.5)';
+        });
+
+        imgZoomed.addEventListener('mouseleave', () => { imgZoomed.style.transform = 'scale(1)'; });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeZoom(); });
+    </script>
+}
+
+<style>
+    .animate-fade-in {
+        animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>

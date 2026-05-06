@@ -1,0 +1,90 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Localidades
+
+@{
+    ViewBag.Title = "Detalles de Localidad";
+}
+
+<div class="bg-background-dark min-h-screen pb-20">
+    <div class="max-w-2xl mx-auto pt-12 font-display animate-fade-in px-4">
+
+        @* --- TARJETA ÚNICA PREMIUM (Dark Glass) --- *@
+        <div class="bg-dark-surface rounded-[2.5rem] border border-white/10 shadow-2xl overflow-hidden">
+
+            @* --- CABECERA COMPACTA --- *@
+            <div class="bg-primary p-8 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-12 -mt-12 blur-2xl"></div>
+
+                <div class="relative flex items-center gap-6">
+                    <div class="size-16 bg-white/10 backdrop-blur-md rounded-2xl border border-white/20 flex items-center justify-center shadow-lg shrink-0">
+                        <span class="material-symbols-outlined text-text-cream text-3xl">location_on</span>
+                    </div>
+                    <div>
+                        <p class="text-text-cream/50 text-[9px] font-black uppercase tracking-[0.3em] mb-1">Detalles Geográficos</p>
+                        <h2 class="text-2xl font-black text-text-cream uppercase tracking-tight leading-none">
+                            @Html.DisplayFor(model => model.Nombre)
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            @* --- CUERPO DE DATOS --- *@
+            <div class="p-10 space-y-8">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    @* Departamento *@
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2 text-white/40">
+                            <span class="material-symbols-outlined text-lg">map</span>
+                            <h4 class="text-[10px] font-black uppercase tracking-[0.2em]">Departamento</h4>
+                        </div>
+                        <div class="p-5 bg-black/30 rounded-2xl border border-white/5 shadow-inner">
+                            <p class="text-sm font-bold text-text-cream uppercase italic">
+                                @(Model.Municipios?.Departamentos?.Nombre ?? "No Asignado")
+                            </p>
+                        </div>
+                    </div>
+
+                    @* Municipio *@
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-2 text-white/40">
+                            <span class="material-symbols-outlined text-lg">account_balance</span>
+                            <h4 class="text-[10px] font-black uppercase tracking-[0.2em]">Municipio</h4>
+                        </div>
+                        <div class="p-5 bg-black/30 rounded-2xl border border-white/5 shadow-inner">
+                            <p class="text-sm font-bold text-text-cream uppercase italic">
+                                @(Model.Municipios?.Nombre ?? "No Asignado")
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                @* Nombre de la Localidad (Destacado) *@
+                <div class="space-y-3">
+                    <div class="flex items-center gap-2 text-white/40">
+                        <span class="material-symbols-outlined text-lg">home_pin</span>
+                        <h4 class="text-[10px] font-black uppercase tracking-[0.2em]">Nombre de Localidad</h4>
+                    </div>
+                    <div class="p-6 bg-primary/10 rounded-3xl border border-primary/20 shadow-lg">
+                        <p class="text-lg font-black text-primary dark:text-card-accent uppercase tracking-wide">
+                            @Html.DisplayFor(model => model.Nombre)
+                        </p>
+                    </div>
+                </div>
+
+                @* --- ACCIONES --- *@
+                <div class="mt-12 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-6">
+                    <a href="@Url.Action("Index")" class="flex items-center gap-2 text-white/30 hover:text-text-cream transition-all font-black text-[10px] uppercase tracking-[0.2em] group no-underline">
+                        <span class="material-symbols-outlined text-xl group-hover:-translate-x-2 transition-transform">west</span>
+                        Volver al Listado
+                    </a>
+
+                    <a href="@Url.Action("Edit", new { id = Model.LocalidadID })" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary hover:bg-[#961010] text-white px-8 py-4 rounded-2xl font-black shadow-lg shadow-primary/20 transition-all transform hover:-translate-y-1 no-underline uppercase text-[11px] tracking-widest active:scale-95">
+                        <span class="material-symbols-outlined text-xl">edit_note</span>
+                        Editar Información
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

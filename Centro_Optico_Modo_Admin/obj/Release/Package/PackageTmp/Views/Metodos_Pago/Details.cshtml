@@ -1,0 +1,82 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Metodos_Pago
+
+@{
+    ViewBag.Title = "Detalles del Método de Pago";
+}
+
+<div class="max-w-4xl mx-auto p-6 animate-fade-in font-display">
+    @* Encabezado con bordes redondeados *@
+    <div class="mb-8 flex items-center justify-between border-b border-white/10 pb-6">
+        <div>
+            <h2 class="text-3xl font-black text-white uppercase tracking-tighter">
+                Ficha del <span class="text-primary">Método</span>
+            </h2>
+            <p class="text-white/50 text-xs font-bold uppercase tracking-[0.2em] mt-1">Expediente de Registro: #@Model.MetodoPagoID</p>
+        </div>
+        <div class="size-14 bg-dark-surface border border-white/10 flex items-center justify-center shadow-2xl rounded-2xl">
+            <span class="material-symbols-outlined text-primary text-3xl">visibility</span>
+        </div>
+    </div>
+
+    @* Contenedor de Información - CON BORDES REDONDEADOS *@
+    <div class="bg-dark-surface border border-white/10 shadow-2xl overflow-hidden relative group rounded-3xl">
+        @* Decoración lateral en rojo primario *@
+        <div class="absolute left-0 top-0 h-full w-1 bg-primary group-hover:w-2 transition-all duration-500"></div>
+
+        <div class="p-8 space-y-10">
+            @* Sección de Datos *@
+            <div class="grid grid-cols-1 gap-8">
+                <div class="space-y-2">
+                    <span class="text-[10px] font-black text-white/30 uppercase tracking-[0.4em]">Nombre Identificador</span>
+                    <div class="flex items-center gap-4">
+                        <div class="p-3 bg-background-dark rounded-xl border border-white/5">
+                            <span class="material-symbols-outlined text-primary">payments</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white uppercase tracking-tight">@Html.DisplayFor(model => model.Nombre)</h3>
+                    </div>
+                </div>
+            </div>
+
+            @* Botonera de Navegación con bordes redondeados *@
+            <div class="flex flex-col md:flex-row gap-4 pt-8 border-t border-white/5">
+                <a href="@Url.Action("Edit", new { id = Model.MetodoPagoID })" class="flex-1 bg-primary hover:bg-[#961010] text-white font-black py-4 px-8 uppercase tracking-[0.2em] shadow-lg shadow-primary/20 transition-all flex items-center justify-center gap-3 no-underline rounded-2xl active:scale-95">
+                    <span class="material-symbols-outlined text-[20px]">edit</span>
+                    Modificar Registro
+                </a>
+
+                <a href="@Url.Action("Index")" class="flex-1 bg-white/5 hover:bg-white/10 text-white font-black py-4 px-8 uppercase tracking-[0.2em] border border-white/10 transition-all flex items-center justify-center gap-3 no-underline rounded-2xl">
+                    <span class="material-symbols-outlined text-[20px]">keyboard_return</span>
+                    Volver al Panel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @* Footer Informativo *@
+    <div class="mt-6 flex items-center justify-between px-4">
+        <p class="text-[9px] text-white/20 font-bold uppercase tracking-[0.2em]">Centro Óptico - Sistema de Gestión V2.6</p>
+        <div class="flex gap-2">
+            <div class="h-1 w-8 bg-primary/20 rounded-full"></div>
+            <div class="h-1 w-4 bg-primary/40 rounded-full"></div>
+            <div class="h-1 w-2 bg-primary rounded-full"></div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .animate-fade-in {
+        animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>

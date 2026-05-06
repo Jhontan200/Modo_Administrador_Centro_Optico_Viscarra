@@ -1,0 +1,63 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Departamentos
+
+@{
+    ViewBag.Title = "Detalles del Departamento";
+}
+
+<div class="max-w-xl mx-auto pt-16 font-display">
+    @* Card Principal - Fondo Negro Sólido y Borde Blanco/10 *@
+    <div class="bg-[#070707] rounded-xl border border-white/10 shadow-2xl overflow-hidden relative">
+
+        @* Decoración de fondo Roja sutil *@
+        <div class="absolute -right-12 -top-12 size-48 bg-[#ba1414]/5 rounded-full blur-3xl"></div>
+
+        @* Header - Estilo Oscuro Premium *@
+        <div class="bg-white/5 p-10 text-center relative z-10 border-b border-white/10">
+            <div class="relative inline-block mb-6">
+                @* Icono con gradiente Rojo a Negro *@
+                <div class="size-24 bg-gradient-to-br from-[#ba1414] to-[#070707] rounded-lg flex items-center justify-center shadow-[0_0_20px_rgba(186,20,20,0.3)] transform hover:rotate-3 transition-transform duration-500 border border-white/10">
+                    <span class="material-symbols-outlined text-white text-5xl">location_city</span>
+                </div>
+            </div>
+
+            <p class="text-[11px] font-black text-[#ba1414] uppercase tracking-[0.4em] mb-3">Expediente Geográfico</p>
+            <h2 class="text-4xl font-black text-white uppercase tracking-tighter leading-none">
+                @Html.DisplayFor(model => model.Nombre)
+            </h2>
+        </div>
+
+        @* Contenido central *@
+        <div class="p-10">
+            @* Caja de información con borde segmentado rojo *@
+            <div class="group p-6 rounded-lg bg-white/5 border-2 border-dashed border-[#ba1414]/20 flex items-center gap-5 transition-colors hover:border-[#ba1414]/40">
+                <div class="size-12 bg-[#070707] border border-white/10 rounded-lg shadow-sm flex items-center justify-center text-[#ba1414]">
+                    <span class="material-symbols-outlined">map</span>
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-black text-[#ba1414] uppercase tracking-widest">Nombre Registrado</span>
+                    <span class="text-xl font-bold text-white italic uppercase">
+                        @Model.Nombre
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        @* Footer de Acciones - Botones Brillantes *@
+        <div class="px-10 py-8 bg-white/5 flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-white/10">
+
+            @* BOTÓN VOLVER - Blanco puro para que no se vea opaco *@
+            <a href="@Url.Action("Index", "Departamentos")"
+               class="flex items-center gap-2 text-white hover:text-[#ba1414] transition-all font-black text-xs uppercase tracking-widest group no-underline">
+                <span class="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                <span>Ver Listado</span>
+            </a>
+
+            @* BOTÓN MODIFICAR - Rojo Vibrante con efecto Glow *@
+            <a href="@Url.Action("Edit", "Departamentos", new { id = Model.DepartamentoID })"
+               class="w-full sm:w-auto flex items-center justify-center gap-3 bg-[#ba1414] hover:bg-[#d91616] text-white px-10 py-4 rounded-lg font-black text-xs shadow-[0_0_20px_rgba(186,20,20,0.4)] hover:shadow-[0_0_30px_rgba(186,20,20,0.6)] transition-all transform hover:-translate-y-1 uppercase tracking-tighter no-underline">
+                <span class="material-symbols-outlined text-lg">edit_square</span>
+                <span>Modificar Datos</span>
+            </a>
+        </div>
+    </div>
+</div>

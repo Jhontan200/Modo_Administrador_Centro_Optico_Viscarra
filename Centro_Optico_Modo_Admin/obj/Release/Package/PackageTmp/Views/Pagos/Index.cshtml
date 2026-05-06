@@ -1,0 +1,75 @@
+﻿@model IEnumerable<Centro_Optico_Modo_Admin.Models.Pagos>
+
+@{
+    ViewBag.Title = "Index";
+}
+
+<h2>Index</h2>
+
+<p>
+    @Html.ActionLink("Create New", "Create")
+</p>
+<table class="table">
+    <tr>
+        <th>
+            @Html.DisplayNameFor(model => model.PayPalOrderID)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.TransaccionID)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.EstadoPago)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.MontoPagado)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.FechaPago)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Activo)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Metodos_Pago.Nombre)
+        </th>
+        <th>
+            @Html.DisplayNameFor(model => model.Pedidos.EstadoPedido)
+        </th>
+        <th></th>
+    </tr>
+
+@foreach (var item in Model) {
+    <tr>
+        <td>
+            @Html.DisplayFor(modelItem => item.PayPalOrderID)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.TransaccionID)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.EstadoPago)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.MontoPagado)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.FechaPago)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Activo)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Metodos_Pago.Nombre)
+        </td>
+        <td>
+            @Html.DisplayFor(modelItem => item.Pedidos.EstadoPedido)
+        </td>
+        <td>
+            @Html.ActionLink("Edit", "Edit", new { id=item.PagoID }) |
+            @Html.ActionLink("Details", "Details", new { id=item.PagoID }) |
+            @Html.ActionLink("Delete", "Delete", new { id=item.PagoID })
+        </td>
+    </tr>
+}
+
+</table>

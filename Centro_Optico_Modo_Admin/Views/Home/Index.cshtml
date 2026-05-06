@@ -1,0 +1,337 @@
+﻿@{
+    ViewBag.Title = "Dashboard Premium - Centro Óptico";
+}
+
+<main class="min-h-screen p-6 bg-background-dark font-display text-text-cream">
+
+    <!-- Encabezado Localizado -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div class="border-l-4 border-primary pl-4">
+            <h2 class="text-3xl font-bold tracking-tighter uppercase italic">
+                Centro Óptico <span class="text-primary opacity-90">Modo Admin</span>
+            </h2>
+            <p class="text-xs opacity-50 uppercase tracking-widest">Panel de Control General</p>
+        </div>
+
+        <!-- Botón Flotante para Reportes -->
+        <div class="fixed bottom-8 right-8 z-50">
+            <a href="@Url.Action("Create", "Home")"
+               title="Generar Reporte del Sistema"
+               class="flex items-center justify-center w-14 h-14 bg-primary text-white rounded-full shadow-[0_0_20px_rgba(186,20,20,0.6)] hover:scale-110 transition-transform duration-300 border-2 border-white/10">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+            </a>
+        </div>
+
+        <div class="bg-dark-surface p-4 rounded-DEFAULT border border-white/5 text-right shadow-2xl">
+            <span class="text-primary font-bold block text-sm">@ViewBag.FechaSistema</span>
+            <span class="text-[10px] opacity-40 uppercase">Moneda: Dólares ($)</span>
+        </div>
+    </div>
+
+    <!-- Botón Flotante del Chatbot IA -->
+    <div class="fixed bottom-28 right-8 z-50">
+        <button onclick="toggleChat()"
+                class="group relative flex items-center justify-center w-16 h-16 bg-dark-surface border border-primary/30 text-primary rounded-full shadow-[0_0_20px_rgba(186,20,20,0.3)] hover:shadow-[0_0_30px_rgba(186,20,20,0.6)] hover:scale-110 transition-all duration-300">
+            <!-- Ping de notificación animado -->
+            <span class="absolute top-0 right-0 flex h-4 w-4">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-4 w-4 bg-primary"></span>
+            </span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 group-hover:rotate-12 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+        </button>
+    </div>
+
+    <!-- Ventana del Chatbot (Oculta por defecto) -->
+    <div id="ai-chat-window" class="fixed bottom-24 right-8 w-[380px] h-[550px] bg-dark-surface border border-white/10 rounded-2xl shadow-2xl z-[60] flex flex-col hidden overflow-hidden backdrop-blur-xl">
+        <!-- Header del Chat -->
+        <div class="bg-primary p-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-white text-sm font-bold uppercase tracking-tighter">Consultor Estratégico</h3>
+                    <p class="text-[10px] text-white/70 uppercase italic">Powered by OpenRouter</p>
+                </div>
+            </div>
+            <button onclick="toggleChat()" class="text-white/50 hover:text-white transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Selector de Modelo con Estilo Premium Forzado -->
+        <div class="p-2 bg-black/40 border-b border-white/5 flex gap-2">
+            <select id="model-select"
+                    class="w-full bg-[#070707] text-text-cream text-[10px] border border-primary/30 rounded px-2 py-1 focus:outline-none focus:border-primary italic appearance-none cursor-pointer">
+
+                <!-- Aplicamos fondo negro y texto claro a cada opción individualmente -->
+                <option value="openai/gpt-oss-120b:free" class="bg-[#070707] text-white" selected>
+                    GPT-OSS 120B (OpenAI - Potente)
+                </option>
+
+                <option value="z-ai/glm-4.5-air:free" class="bg-[#070707] text-white">
+                    GLM-4.5 Air (Z.ai - Multilingüe)
+                </option>
+
+                <option value="tencent/hy3-preview:free" class="bg-[#070707] text-white">
+                    Hunyuan Hy3 (Tencent - Agentes)
+                </option>
+
+                <option value="openai/gpt-oss-20b:free" class="bg-[#070707] text-white">
+                    GPT-OSS 20B (OpenAI - Rápido)
+                </option>
+            </select>
+        </div>
+
+        <!-- Cuerpo del Chat -->
+        <div id="chat-content" class="flex-1 overflow-y-auto p-4 space-y-4 scrollbar-thin scrollbar-thumb-primary">
+            <!-- Mensaje Inicial de la IA -->
+            <div class="flex flex-col items-start">
+                <div class="bg-white/5 border border-white/10 p-3 rounded-tr-xl rounded-br-xl rounded-bl-xl max-w-[85%] text-sm text-text-cream/90">
+                    ¡Hola! Soy tu asistente de **Centro Óptico**. ¿Quieres que analice el stock crítico o el rendimiento de ventas hoy?
+                </div>
+                <span class="text-[9px] opacity-30 mt-1 uppercase">IA • Ahora</span>
+            </div>
+        </div>
+
+        <!-- Input de Chat -->
+        <div class="p-4 bg-black/20 border-t border-white/5">
+            <div class="relative">
+                <input type="text" id="user-input"
+                       placeholder="Escribe tu consulta estratégica..."
+                       class="w-full bg-dark-surface border border-white/10 rounded-full py-3 px-5 text-sm focus:outline-none focus:border-primary transition-all pr-12 text-text-cream"
+                       onkeypress="if(event.key === 'Enter') sendMessage()">
+                <button onclick="sendMessage()" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-primary hover:scale-110 transition-transform">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dash Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+        <!-- Gráfico Principal Ventas -->
+        <div class="lg:col-span-2 bg-dark-surface p-6 rounded-DEFAULT border border-white/5">
+            <h6 class="text-xs font-bold uppercase tracking-widest text-primary mb-4">Ingresos Semanales ($)</h6>
+            <div id="chart-ventas"></div>
+        </div>
+
+        <!-- Gráfico Roles -->
+        <div class="bg-dark-surface p-6 rounded-DEFAULT border border-white/5">
+            <h6 class="text-xs font-bold uppercase tracking-widest text-primary mb-4">Usuarios por Rol</h6>
+            <div id="chart-roles"></div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <div class="bg-dark-surface p-6 rounded-DEFAULT border border-white/5">
+            <h6 class="text-xs font-bold uppercase tracking-widest text-primary mb-4">Categorías Populares</h6>
+            <div id="chart-categorias"></div>
+        </div>
+        <div class="bg-dark-surface p-6 rounded-DEFAULT border border-white/5">
+            <h6 class="text-xs font-bold uppercase tracking-widest text-primary mb-4">Ventas por Zona</h6>
+            <div id="chart-zonas"></div>
+        </div>
+        <div class="bg-dark-surface p-6 rounded-DEFAULT border border-white/5">
+            <h6 class="text-xs font-bold uppercase tracking-widest text-primary mb-4">Estado Pedidos</h6>
+            <div id="chart-estados"></div>
+        </div>
+    </div>
+
+    <div class="bg-dark-surface p-6 rounded-DEFAULT border-t-2 border-primary">
+        <h6 class="text-xs font-bold uppercase tracking-widest text-primary mb-4">Stock Crítico de Productos</h6>
+        <div id="chart-stock"></div>
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+    // --- CONFIGURACIÓN DE COLORES Y ESTILOS ---
+    const PRIMARY = "#ba1414";
+    const TEXT_CREAM = "#F5F5F5";
+    const DARK_SURFACE = "#070707";
+
+    const commonOptions = {
+        chart: {
+            foreColor: '#888',
+            fontFamily: 'Plus Jakarta Sans, sans-serif',
+            toolbar: { show: false }
+        },
+        tooltip: {
+            theme: 'dark',
+            x: { show: true },
+            style: { fontSize: '12px' }
+        },
+        grid: { borderColor: '#1f1f1f' }
+    };
+
+    // --- RENDERIZADO DE GRÁFICOS (ApexCharts) ---
+
+    // 1. Ventas Semanales ($)
+    new ApexCharts(document.querySelector("#chart-ventas"), {
+        ...commonOptions,
+        series: [{ name: 'Monto Total', data: @Html.Raw(Json.Encode(ViewBag.VentasTotales)) }],
+        chart: { ...commonOptions.chart, type: 'area', height: 300 },
+        colors: [PRIMARY],
+        xaxis: { categories: @Html.Raw(Json.Encode(ViewBag.VentasFechas)) },
+        yaxis: { labels: { formatter: (val) => "$" + val } },
+        stroke: { curve: 'smooth', width: 3 },
+        fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.5, opacityTo: 0 } }
+    }).render();
+
+    // 2. Roles (Donut)
+    new ApexCharts(document.querySelector("#chart-roles"), {
+        ...commonOptions,
+        series: @Html.Raw(Json.Encode(ViewBag.RolesPorcentajes)),
+        chart: { ...commonOptions.chart, type: 'donut', height: 320 },
+        labels: @Html.Raw(Json.Encode(ViewBag.RolesNombres)),
+        colors: [PRIMARY, '#2a2a2a', '#444'],
+        plotOptions: {
+            pie: {
+                donut: {
+                    labels: {
+                        show: true,
+                        name: { color: TEXT_CREAM },
+                        value: { color: '#888', formatter: (v) => v + "%" }
+                    }
+                }
+            }
+        },
+        legend: { position: 'bottom', labels: { colors: TEXT_CREAM } }
+    }).render();
+
+    // 3. Categorías
+    new ApexCharts(document.querySelector("#chart-categorias"), {
+        ...commonOptions,
+        series: [{ name: 'Ventas', data: @Html.Raw(Json.Encode(ViewBag.CatCantidades)) }],
+        chart: { ...commonOptions.chart, type: 'bar', height: 250 },
+        colors: [PRIMARY],
+        plotOptions: { bar: { borderRadius: 4, horizontal: true } },
+        xaxis: { categories: @Html.Raw(Json.Encode(ViewBag.CatNombres)) }
+    }).render();
+
+    // 4. Zonas
+    new ApexCharts(document.querySelector("#chart-zonas"), {
+        ...commonOptions,
+        series: @Html.Raw(Json.Encode(ViewBag.ZonasCantidades)),
+        chart: { ...commonOptions.chart, type: 'pie', height: 250 },
+        labels: @Html.Raw(Json.Encode(ViewBag.ZonasNombres)),
+        colors: [PRIMARY, '#1a1a1a', '#333', '#444'],
+        legend: { show: false }
+    }).render();
+
+    // 5. Estados de Pedidos
+    new ApexCharts(document.querySelector("#chart-estados"), {
+        ...commonOptions,
+        series: @Html.Raw(Json.Encode(ViewBag.EstadosCantidades)),
+        chart: { ...commonOptions.chart, type: 'radialBar', height: 250 },
+        labels: @Html.Raw(Json.Encode(ViewBag.EstadosNombres)),
+        plotOptions: {
+            radialBar: {
+                hollow: { size: '60%' },
+                dataLabels: { name: { color: TEXT_CREAM }, value: { color: '#888' } }
+            }
+        },
+        colors: [PRIMARY]
+    }).render();
+
+    // 6. Stock Crítico
+    new ApexCharts(document.querySelector("#chart-stock"), {
+        ...commonOptions,
+        series: [{ name: 'Stock Actual', data: @Html.Raw(Json.Encode(ViewBag.StockCantidades)) }],
+        chart: { ...commonOptions.chart, type: 'bar', height: 200 },
+        colors: [PRIMARY],
+        plotOptions: { bar: { columnWidth: '20%', borderRadius: 4 } },
+        xaxis: { categories: @Html.Raw(Json.Encode(ViewBag.StockNombres)) }
+    }).render();
+
+
+    // --- LÓGICA DEL CHATBOT IA ---
+
+    function toggleChat() {
+        const chat = document.getElementById('ai-chat-window');
+        chat.classList.toggle('hidden');
+        if(!chat.classList.contains('hidden')) {
+            chat.classList.add('animate-in', 'fade-in', 'slide-in-from-bottom-4', 'duration-300');
+            document.getElementById('user-input').focus();
+        }
+    }
+
+    async function sendMessage() {
+    const input = document.getElementById('user-input');
+    const content = document.getElementById('chat-content');
+    const model = document.getElementById('model-select').value;
+    const text = input.value.trim();
+
+    if (text === "") return;
+
+    appendMessage('user', text);
+    input.value = "";
+
+    // --- CAMBIO AQUÍ: Spinner animado en lugar de texto ---
+    const loadingId = 'loading-' + Date.now();
+    const spinnerHtml = `
+        <div class="flex items-center gap-2 py-1">
+            <div class="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin"></div>
+            <span class="text-xs opacity-50 italic">Sincronizando con el servidor...</span>
+        </div>`;
+    appendMessage('ia', spinnerHtml, loadingId);
+
+    try {
+        const response = await fetch('@Url.Action("EnviarMensajeIA", "Home")', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `mensaje=${encodeURIComponent(text)}&modeloSeleccionado=${encodeURIComponent(model)}`
+        });
+
+        const data = await response.json();
+        const loadingElement = document.getElementById(loadingId);
+
+        if (data.success) {
+            loadingElement.innerHTML = data.respuesta.replace(/\n/g, '<br>');
+        } else {
+            loadingElement.innerHTML = `<span class="text-red-500 font-bold">Error:</span> ${data.error}`;
+        }
+    } catch (error) {
+        const loadingElement = document.getElementById(loadingId);
+        loadingElement.innerHTML = `<span class="text-red-400 italic">Error de conexión.</span>`;
+    }
+
+    content.scrollTo({ top: content.scrollHeight, behavior: 'smooth' });
+}
+
+    function appendMessage(sender, text, id = null) {
+        const content = document.getElementById('chat-content');
+        const div = document.createElement('div');
+        div.className = sender === 'user' ? 'flex flex-col items-end' : 'flex flex-col items-start';
+
+        const bubbleClass = sender === 'user'
+            ? 'bg-primary text-white rounded-tl-xl rounded-bl-xl rounded-br-xl shadow-lg shadow-primary/20'
+            : 'bg-white/5 border border-white/10 text-text-cream/90 rounded-tr-xl rounded-br-xl rounded-bl-xl backdrop-blur-sm';
+
+        // Obtenemos la hora actual para el pie de mensaje
+        const ahora = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        div.innerHTML = `
+        <div class="${bubbleClass} p-3 max-w-[85%] text-sm leading-relaxed" ${id ? `id="${id}"` : ''}>
+            ${text}
+        </div>
+        <span class="text-[9px] opacity-20 mt-1 uppercase tracking-[0.1em]">
+            ${ahora}
+        </span>
+    `;
+
+        content.appendChild(div);
+        content.scrollTop = content.scrollHeight;
+    }
+</script>

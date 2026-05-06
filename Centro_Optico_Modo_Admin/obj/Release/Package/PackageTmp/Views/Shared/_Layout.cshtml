@@ -1,0 +1,189 @@
+﻿@using Centro_Optico_Modo_Admin
+@using Centro_Optico_Modo_Admin.Models
+<!DOCTYPE html>
+@* Cambiado a class="dark" para activar el modo oscuro de Tailwind *@
+<html class="dark" lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Administración del Centro óptico Viscarra</title>
+
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="@Url.Content("~/Scripts/tailwind-config.js")"></script>
+    <link href="@Url.Content("~/Content/sidebar-admin.css")" rel="stylesheet" />
+
+    @* Script para evitar el retroceso tras cerrar sesión *@
+    <script type="text/javascript">
+        function preventBack() { window.history.forward(); }
+        setTimeout("preventBack()", 0);
+        window.onunload = function () { null };
+    </script>
+</head>
+
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+
+    // Lógica para formatear: Primer Nombre + Primer Apellido
+    string nombreCompleto = Session["Nombre"]?.ToString() ?? "Admin User";
+    string nombreMostrar = nombreCompleto;
+
+    if (!string.IsNullOrEmpty(nombreCompleto))
+    {
+        var partes = nombreCompleto.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (partes.Length >= 2)
+        {
+            nombreMostrar = $"{partes[0]} {partes[1]}";
+        }
+        else
+        {
+            nombreMostrar = partes[0];
+        }
+    }
+}
+
+@* Ajustado: bg-background-dark (Negro) y text-white (Blanco) *@
+<body class="font-display bg-background-dark text-white">
+    <div class="flex h-screen w-full overflow-hidden">
+
+        <aside id="mainSidebar" class="flex w-72 flex-col bg-sidebar-dark border-r border-white/10 shrink-0 h-full shadow-xl z-20 transition-all duration-300 ease-in-out relative">
+
+            <button id="collapseBtn" class="absolute -right-3 top-9 size-6 bg-primary border border-primary-dark rounded-full text-white flex items-center justify-center z-50 hover:bg-primary-dark transition-colors shadow-md">
+                <span class="material-symbols-outlined text-[18px]" id="collapseIcon">chevron_left</span>
+            </button>
+
+            <div class="flex items-center gap-3 px-5 py-6 border-b border-white/10">
+                <div class="flex items-center justify-center size-10 rounded-xl bg-primary text-white shadow-lg border border-primary-dark shrink-0">
+                    <span class="material-symbols-outlined text-[24px]">storefront</span>
+                </div>
+                <div class="flex flex-col text-white sidebar-text transition-opacity duration-300">
+                    <h1 class="text-lg font-bold leading-none tracking-tight">Centro Óptico Viscarra</h1>
+                    <p class="text-white/50 text-xs font-medium mt-1">Administración</p>
+                </div>
+            </div>
+
+            <nav id="sidebarNav" class="flex-1 overflow-y-auto sidebar-scroll px-4 py-6 flex flex-col gap-6">
+
+                @* DASHBOARD / OVERVIEW *@
+                <div class="flex flex-col gap-1">
+                    <div class="px-3 mb-2 sidebar-text">
+                        <span class="text-white/40 text-xs font-bold uppercase tracking-wider opacity-70">Overview</span>
+                    </div>
+                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-full transition-all group @(currentController == "Home" ? "bg-primary text-white shadow-md font-bold" : "text-white/60 hover:bg-sidebar-hover hover:text-white")" href="@Url.Action("Index", "Home")" title="Dashboard">
+                        <span class="material-symbols-outlined text-[20px] @(currentController == "Home" ? "text-white" : "text-white/40 group-hover:text-white")">dashboard</span>
+                        <span class="text-sm sidebar-text">Dashboard</span>
+                    </a>
+                </div>
+
+                @* SECCIÓN USUARIOS *@
+                <div class="flex flex-col gap-1">
+                    <div class="px-3 mb-2 sidebar-text">
+                        <span class="text-white/40 text-xs font-bold uppercase tracking-wider opacity-70">Seguridad</span>
+                    </div>
+                    <div class="flex flex-col rounded-2xl bg-white/5 overflow-hidden">
+                        <button id="usuariosBtn" class="flex items-center justify-between w-full gap-3 px-4 py-2.5 text-white/60 hover:text-white transition-colors group" title="Gestión de Cuentas">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-[20px] text-white/40 group-hover:text-white">group</span>
+                                <span class="text-sm font-medium sidebar-text">Usuarios</span>
+                            </div>
+                            <span id="usuariosArrow" class="material-symbols-outlined text-[16px] text-white/40 transition-transform sidebar-text">expand_more</span>
+                        </button>
+                        <div id="usuariosContent" class="hidden flex-col pb-3 transition-all duration-300">
+                            <a class="block px-12 py-2 text-sm text-white/40 hover:text-white hover:bg-white/5 transition-colors" href="@Url.Action("Index", "GestionUsuarios")#admins">Administradores</a>
+                            <a class="block px-12 py-2 text-sm text-white/40 hover:text-white hover:bg-white/5 transition-colors" href="@Url.Action("Index", "GestionUsuarios")#clientes">Clientes</a>
+                        </div>
+                    </div>
+                </div>
+
+                @* GEOGRAFÍA *@
+                <div class="flex flex-col gap-1">
+                    <div class="px-3 mb-2 sidebar-text">
+                        <span class="text-white/40 text-xs font-bold uppercase tracking-wider opacity-70">Geografía</span>
+                    </div>
+                    <div class="flex flex-col rounded-2xl bg-white/5 overflow-hidden">
+                        <button id="geografiaBtn" class="flex items-center justify-between w-full gap-3 px-4 py-2.5 text-white/60 hover:text-white transition-colors group" title="Ubicaciones">
+                            <div class="flex items-center gap-3">
+                                <span class="material-symbols-outlined text-[20px] text-white/40 group-hover:text-white">map</span>
+                                <span class="text-sm font-medium sidebar-text">Ubicaciones</span>
+                            </div>
+                            <span id="geografiaArrow" class="material-symbols-outlined text-[16px] text-white/40 transition-transform sidebar-text">expand_more</span>
+                        </button>
+                        <div id="geografiaContent" class="hidden flex-col pb-3 transition-all duration-300">
+                            <a class="block px-12 py-2 text-sm transition-colors @(currentController == "Departamentos" ? "text-white font-bold bg-white/10" : "text-white/40 hover:text-white hover:bg-white/5")" href="@Url.Action("Index", "Departamentos")">Departamentos</a>
+                            <a class="block px-12 py-2 text-sm transition-colors @(currentController == "Municipios" ? "text-white font-bold bg-white/10" : "text-white/40 hover:text-white hover:bg-white/5")" href="@Url.Action("Index", "Municipios")">Municipios</a>
+                            <a class="block px-12 py-2 text-sm transition-colors @(currentController == "Localidades" ? "text-white font-bold bg-white/10" : "text-white/40 hover:text-white hover:bg-white/5")" href="@Url.Action("Index", "Localidades")">Localidades</a>
+                            <a class="block px-12 py-2 text-sm transition-colors @(currentController == "Zonas" ? "text-white font-bold bg-white/10" : "text-white/40 hover:text-white hover:bg-white/5")" href="@Url.Action("Index", "Zonas")">Zonas</a>
+                        </div>
+                    </div>
+                </div>
+
+                @* OPERACIONES *@
+                <div class="flex flex-col gap-1 pb-10">
+                    <div class="px-3 mb-2 sidebar-text">
+                        <span class="text-white/40 text-xs font-bold uppercase tracking-wider opacity-70">Operaciones</span>
+                    </div>
+                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-full transition-all group @(currentController == "Categorias" ? "bg-primary text-white shadow-md font-bold" : "text-white/60 hover:bg-sidebar-hover hover:text-white")" href="@Url.Action("Index", "Categorias")">
+                        <span class="material-symbols-outlined text-[20px] @(currentController == "Categorias" ? "text-white" : "text-white/40 group-hover:text-white")">category</span>
+                        <span class="text-sm font-medium sidebar-text">Categorías</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-full transition-all group @(currentController == "Productos" ? "bg-primary text-white shadow-md font-bold" : "text-white/60 hover:bg-sidebar-hover hover:text-white")" href="@Url.Action("Index", "Productos")">
+                        <span class="material-symbols-outlined text-[20px] @(currentController == "Productos" ? "text-white" : "text-white/40 group-hover:text-white")">inventory_2</span>
+                        <span class="text-sm font-medium sidebar-text">Productos</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-full transition-all group @(currentController == "Ventas" ? "bg-primary text-white shadow-md font-bold" : "text-white/60 hover:bg-sidebar-hover hover:text-white")" href="@Url.Action("Index", "Ventas")">
+                        <span class="material-symbols-outlined text-[20px] @(currentController == "Ventas" ? "text-white" : "text-white/40 group-hover:text-white")">receipt_long</span>
+                        <span class="text-sm font-medium sidebar-text">Ventas</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-full transition-all group @(currentController == "Recetas" ? "bg-primary text-white shadow-md font-bold" : "text-white/60 hover:bg-sidebar-hover hover:text-white")" href="@Url.Action("Index", "Recetas")">
+                        <span class="material-symbols-outlined text-[20px] @(currentController == "Recetas" ? "text-white" : "text-white/40 group-hover:text-white")">prescriptions</span>
+                        <span class="text-sm font-medium sidebar-text">Recetas</span>
+                    </a>
+                    <a class="flex items-center gap-3 px-3 py-2.5 rounded-full transition-all group @(currentController == "Metodos_Pago" ? "bg-primary text-white shadow-md font-bold" : "text-white/60 hover:bg-sidebar-hover hover:text-white")" href="@Url.Action("Index", "Metodos_Pago")">
+                        <span class="material-symbols-outlined text-[20px] @(currentController == "Metodos_Pago" ? "text-white" : "text-white/40 group-hover:text-white")">credit_card</span>
+                        <span class="text-sm font-medium sidebar-text">Métodos de Pago</span>
+                    </a>
+                </div>
+            </nav>
+
+            @* USUARIO FOOTER *@
+            <div class="p-4 border-t border-white/10 bg-black/20">
+                <div class="flex items-center justify-between group overflow-hidden">
+                    <div class="flex items-center gap-3 p-1 flex-1">
+                        <div class="size-10 rounded-full bg-cover bg-center border-2 border-white/20 shrink-0 shadow-lg"
+                             style='background-image: url("https://ui-avatars.com/api/?name=@(nombreMostrar)&background=ba1414&color=ffffff&bold=true&format=svg");'>
+                        </div>
+                        <div class="flex flex-col overflow-hidden sidebar-text transition-opacity duration-300">
+                            <p class="text-sm font-bold text-white truncate">@nombreMostrar</p>
+                            <p class="text-[11px] text-white/40 truncate font-medium">@(Session["Correo"] ?? "admin@viscarra.com")</p>
+                        </div>
+                    </div>
+
+                    <a href="@Url.Action("Logout", "Login")"
+                       class="sidebar-text p-2 text-white/40 hover:text-white hover:bg-primary rounded-xl transition-all duration-200"
+                       title="Cerrar Sesión">
+                        <span class="material-symbols-outlined text-[22px]">logout</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        @* CONTENIDO PRINCIPAL - Cambiado a bg-background-dark (Negro Total) *@
+        <main class="flex-1 h-full overflow-y-auto bg-background-dark">
+            <div class="p-8 max-w-[1400px] mx-auto min-h-screen">
+                @RenderBody()
+
+                <footer class="mt-20 pt-8 border-t border-white/10">
+                    <p class="text-xs text-gray-400">&copy; @DateTime.Now.Year - Centro Óptico Viscarra Dashboard</p>
+                </footer>
+            </div>
+        </main>
+    </div>
+
+    <script src="@Url.Content("~/Scripts/sidebar-scripts.js")"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

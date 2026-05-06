@@ -1,0 +1,177 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Categorias
+
+@{
+    ViewBag.Title = "Nueva Categoría";
+}
+
+@* Contenedor con fondo oscuro total y tipografía optimizada *@
+<div class="min-h-screen bg-[#0a0a0a] p-4 lg:p-10 font-display animate-fade-in">
+
+    @* Header Section: Estilo minimalista y redondeado *@
+    <div class="max-w-2xl mx-auto mb-8 flex items-center justify-between px-6">
+        <div>
+            <div class="flex items-center gap-2 mb-1">
+                <span class="material-symbols-outlined text-primary text-sm">add_circle</span>
+                <p class="text-[10px] text-white/40 font-black uppercase tracking-[0.3em]">Gestión de Catálogo</p>
+            </div>
+            <h2 class="text-3xl font-extrabold text-white tracking-tighter uppercase">Crear Categoría</h2>
+        </div>
+
+        <a href="@Url.Action("Index")" class="size-12 flex items-center justify-center bg-white/5 hover:bg-primary/10 text-white/40 hover:text-primary rounded-2xl transition-all group no-underline shadow-lg">
+            <span class="material-symbols-outlined text-xl transition-transform group-hover:scale-110">close</span>
+        </a>
+    </div>
+
+    @* Form Card: Diseño Dark Surface con Redondeo Premium *@
+    <div class="max-w-2xl mx-auto bg-[#121212] border border-white/10 rounded-[2.5rem] shadow-2xl overflow-hidden relative">
+
+        @* Barra de acento superior sutil *@
+        <div class="h-1.5 w-full bg-primary opacity-80"></div>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            @* CAMPO ACTIVO OCULTO: El usuario no lo ve, pero el sistema lo envía como true *@
+            @Html.Hidden("Activo", true)
+
+            <div class="p-10 lg:p-14 space-y-10">
+
+                @* Resumen de validación con estilo moderno *@
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="p-5 bg-red-900/10 border border-red-500/20 rounded-3xl animate-shake">
+                        @Html.ValidationSummary(true, "", new { @class = "text-red-400 text-[10px] font-black uppercase tracking-widest list-none text-center" })
+                    </div>
+                }
+
+                @* Bloque de Input: Nombre *@
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3 ml-2 text-white/20">
+                        <span class="material-symbols-outlined text-sm">label</span>
+                        <label class="text-[10px] font-black uppercase tracking-[0.3em]">Identificador</label>
+                    </div>
+                    <div class="relative group">
+                        @Html.EditorFor(model => model.Nombre, new
+                        {
+                            htmlAttributes = new
+                            {
+                                @class = "w-full bg-[#0a0a0a] border border-white/5 rounded-3xl px-8 py-5 text-white text-xl font-bold outline-none focus:ring-2 focus:ring-primary/40 transition-all placeholder:text-white/5 shadow-inner",
+                                @placeholder = "Nombre de la categoría...",
+                                @autocomplete = "off"
+                            }
+                        })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.Nombre, "", new { @class = "text-[9px] text-primary font-bold uppercase mt-2 ml-6 block" })
+                </div>
+
+                @* Bloque de Input: Descripción *@
+                <div class="space-y-4">
+                    <div class="flex items-center gap-3 ml-2 text-white/20">
+                        <span class="material-symbols-outlined text-sm">subject</span>
+                        <label class="text-[10px] font-black uppercase tracking-[0.3em]">Detalles comerciales</label>
+                    </div>
+                    <div class="relative">
+                        @Html.TextAreaFor(model => model.Descripcion, new
+                        {
+                            @class = "w-full bg-[#0a0a0a] border border-white/5 rounded-[2rem] px-8 py-6 text-white/70 font-medium text-base outline-none focus:ring-2 focus:ring-primary/40 transition-all placeholder:text-white/5 min-h-[200px] resize-none shadow-inner leading-relaxed",
+                            @placeholder = "Describe aquí qué incluye esta sección de servicios..."
+                        })
+                    </div>
+                    @Html.ValidationMessageFor(model => model.Descripcion, "", new { @class = "text-[9px] text-primary font-bold uppercase mt-2 ml-6 block" })
+                </div>
+
+                @* Footer de Acciones: Botones Lado a Lado *@
+                <div class="pt-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+
+                        @* Botón Principal - Guardar *@
+                        <button type="submit" class="w-full bg-primary hover:bg-[#961010] text-white py-5 rounded-full font-black uppercase text-[10px] tracking-[0.3em] transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-2xl shadow-primary/20 flex items-center justify-center gap-3 group order-1 md:order-2">
+                            <span class="material-symbols-outlined text-xl group-hover:scale-110 transition-transform">done_all</span>
+                            Guardar Categoría
+                        </button>
+
+                        @* Botón Secundario - Cancelar *@
+                        <a href="@Url.Action("Index")" class="w-full bg-white/5 hover:bg-white/10 text-white/40 hover:text-white py-5 rounded-full font-black uppercase text-[10px] tracking-[0.3em] transition-all flex items-center justify-center gap-3 no-underline border border-white/5 order-2 md:order-1">
+                            <span class="material-symbols-outlined text-lg">close</span>
+                            Cancelar
+                        </a>
+
+                    </div>
+
+                    @* Decoración final *@
+                    <div class="flex flex-col items-center mt-8">
+                        <div class="h-1 w-8 bg-white/5 rounded-full"></div>
+                    </div>
+                </div>
+
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <style>
+        /* Animaciones Premium */
+        .animate-fade-in {
+            animation: fadeIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .animate-shake {
+            animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes shake {
+            10%, 90% {
+                transform: translate3d(-1px, 0, 0);
+            }
+
+            20%, 80% {
+                transform: translate3d(2px, 0, 0);
+            }
+
+            30%, 50%, 70% {
+                transform: translate3d(-2px, 0, 0);
+            }
+
+            40%, 60% {
+                transform: translate3d(2px, 0, 0);
+            }
+        }
+
+        /* Estilización de autocompletado del navegador */
+        input:-webkit-autofill {
+            -webkit-text-fill-color: white !important;
+            -webkit-box-shadow: 0 0 0px 1000px #0a0a0a inset !important;
+            border-radius: 1.5rem;
+        }
+
+        /* Custom Scrollbar para el TextArea */
+        textarea::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        textarea::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+            textarea::-webkit-scrollbar-thumb:hover {
+                background-color: #primary;
+            }
+    </style>
+}

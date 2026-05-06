@@ -1,0 +1,127 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Municipios
+
+@{
+    ViewBag.Title = "Eliminar Municipio";
+}
+
+@* Contenedor con fondo negro para coherencia visual *@
+<div class="bg-background-dark min-h-screen">
+    <div class="max-w-3xl mx-auto pt-16 pb-20 px-6 font-display">
+
+        @* Tarjeta Principal - Estilo Dark Surface *@
+        <div class="bg-dark-surface rounded-lg border border-white/10 shadow-[0_20px_40px_rgba(0,0,0,0.5)] overflow-hidden">
+
+            @* Encabezado Rojo Sólido (Estilo Tabla de Usuarios) *@
+            <div class="bg-primary px-10 py-8 relative">
+                @* Degradado sutil para profundidad *@
+                <div class="absolute inset-0 bg-gradient-to-r from-black/30 to-transparent"></div>
+
+                <div class="relative flex items-center gap-6">
+                    @* Icono de eliminación en contenedor de cristal *@
+                    <div class="size-16 rounded-lg bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-sm">
+                        <span class="material-symbols-outlined text-text-cream text-3xl">delete_forever</span>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <span class="text-[9px] font-bold text-white/60 uppercase tracking-[0.4em] mb-1">Procedimiento de Salida</span>
+                        <h1 class="text-2xl font-extrabold text-text-cream uppercase tracking-tight">
+                            Eliminar Municipio
+                        </h1>
+                    </div>
+                </div>
+            </div>
+
+            @* Cuerpo de Información *@
+            <div class="p-10">
+                @* Banner de Advertencia con colores de sistema (Rojo translúcido) *@
+                <div class="bg-red-900/20 border-l-4 border-primary p-5 mb-10 rounded-r-lg">
+                    <div class="flex items-start gap-3">
+                        <span class="material-symbols-outlined text-primary mt-0.5">warning</span>
+                        <div>
+                            <p class="text-[11px] font-black text-primary uppercase tracking-widest mb-1">Confirmación Requerida</p>
+                            <p class="text-xs text-white/60 font-medium">
+                                ¿Está seguro de que desea eliminar este registro? Esta acción podría ser irreversible.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+                    @* Campo Municipio *@
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="material-symbols-outlined text-primary text-base">location_city</span>
+                            <span class="text-[10px] font-black text-white/40 uppercase tracking-widest">Municipio a eliminar</span>
+                        </div>
+                        <div class="h-px w-full bg-white/5 mb-2"></div>
+                        <p class="text-lg font-bold text-text-cream uppercase">
+                            @Html.DisplayFor(model => model.Nombre)
+                        </p>
+                    </div>
+
+                    @* Campo Departamento *@
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="material-symbols-outlined text-primary text-base">map</span>
+                            <span class="text-[10px] font-black text-white/40 uppercase tracking-widest">Departamento</span>
+                        </div>
+                        <div class="h-px w-full bg-white/5 mb-2"></div>
+                        <p class="text-lg font-bold text-text-cream uppercase">
+                            @Html.DisplayFor(model => model.Departamentos.Nombre)
+                        </p>
+                    </div>
+                </div>
+
+                @* Formulario de Acción *@
+                @using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="mt-16 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-6">
+
+                        @* Botón Volver Sutil *@
+                        <a href="@Url.Action("Index")" class="group flex items-center gap-2.5 text-white/40 hover:text-text-cream transition-all no-underline">
+                            <span class="material-symbols-outlined text-xl group-hover:-translate-x-1 transition-transform">arrow_back</span>
+                            <span class="text-[10px] font-bold uppercase tracking-[0.2em]">Volver al Listado</span>
+                        </a>
+
+                        @* Botón Eliminar (Rojo Institucional) *@
+                        <button type="submit" class="w-full sm:w-auto flex items-center justify-center gap-2 bg-primary hover:bg-[#961010] text-text-cream px-10 py-3.5 rounded-lg font-bold shadow-lg shadow-black/20 transition-all transform hover:scale-[1.02] no-underline text-[11px] uppercase tracking-widest">
+                            <span class="material-symbols-outlined text-lg">delete_forever</span>
+                            Confirmar Eliminación
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <style>
+        /* Sincronización de fondo con el layout */
+        body {
+            background-color: #000000;
+        }
+
+        .text-text-cream {
+            color: #F5F5F5;
+        }
+
+        /* Animación sutil al cargar */
+        .font-display {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+}

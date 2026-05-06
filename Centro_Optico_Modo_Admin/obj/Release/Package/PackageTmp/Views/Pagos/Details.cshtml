@@ -1,0 +1,82 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Pagos
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>Pagos</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.PayPalOrderID)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.PayPalOrderID)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.TransaccionID)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.TransaccionID)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.EstadoPago)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.EstadoPago)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.MontoPagado)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.MontoPagado)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.FechaPago)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.FechaPago)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Activo)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Activo)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Metodos_Pago.Nombre)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Metodos_Pago.Nombre)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Pedidos.EstadoPedido)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Pedidos.EstadoPedido)
+        </dd>
+
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("Edit", "Edit", new { id = Model.PagoID }) |
+    @Html.ActionLink("Back to List", "Index")
+</p>

@@ -1,0 +1,447 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="CentroOpticoModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+  <EntityType Name="Categorias">
+    <Key>
+      <PropertyRef Name="CategoriaID" />
+    </Key>
+    <Property Name="CategoriaID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Nombre" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="Descripcion" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Productos" Relationship="Self.FK_Productos_Categorias" FromRole="Categorias" ToRole="Productos" />
+  </EntityType>
+  <EntityType Name="Datos_Personales">
+    <Key>
+      <PropertyRef Name="DatosID" />
+    </Key>
+    <Property Name="DatosID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="UsuarioID" Type="Int32" />
+    <Property Name="Nombres" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="ApellidoPaterno" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="ApellidoMaterno" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="CI" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <Property Name="Telefono" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Usuarios" Relationship="Self.FK__Datos_Per__Usuar__5CD6CB2B" FromRole="Datos_Personales" ToRole="Usuarios" />
+  </EntityType>
+  <EntityType Name="Departamentos">
+    <Key>
+      <PropertyRef Name="DepartamentoID" />
+    </Key>
+    <Property Name="DepartamentoID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Nombre" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Municipios" Relationship="Self.FK__Municipio__Depar__6383C8BA" FromRole="Departamentos" ToRole="Municipios" />
+  </EntityType>
+  <EntityType Name="Detalle_Pedido">
+    <Key>
+      <PropertyRef Name="DetalleID" />
+    </Key>
+    <Property Name="DetalleID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="PedidoID" Type="Int32" />
+    <Property Name="ProductoID" Type="Int32" />
+    <Property Name="Cantidad" Type="Int32" />
+    <Property Name="PrecioUnitario" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Pedidos" Relationship="Self.FK__Detalle_P__Pedid__00200768" FromRole="Detalle_Pedido" ToRole="Pedidos" />
+    <NavigationProperty Name="Productos" Relationship="Self.FK__Detalle_P__Produ__01142BA1" FromRole="Detalle_Pedido" ToRole="Productos" />
+  </EntityType>
+  <EntityType Name="Direcciones">
+    <Key>
+      <PropertyRef Name="DireccionID" />
+    </Key>
+    <Property Name="DireccionID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="UsuarioID" Type="Int32" />
+    <Property Name="ZonaID" Type="Int32" />
+    <Property Name="Calle_Avenida" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="Numero_Puerta" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <Property Name="Referencia" Type="String" MaxLength="200" FixedLength="false" Unicode="true" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Usuarios" Relationship="Self.FK__Direccion__Usuar__6EF57B66" FromRole="Direcciones" ToRole="Usuarios" />
+    <NavigationProperty Name="Zonas" Relationship="Self.FK__Direccion__ZonaI__6FE99F9F" FromRole="Direcciones" ToRole="Zonas" />
+    <NavigationProperty Name="Pedidos" Relationship="Self.FK__Pedidos__Direcci__7B5B524B" FromRole="Direcciones" ToRole="Pedidos" />
+  </EntityType>
+  <EntityType Name="Localidades">
+    <Key>
+      <PropertyRef Name="LocalidadID" />
+    </Key>
+    <Property Name="LocalidadID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="MunicipioID" Type="Int32" />
+    <Property Name="Nombre" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Municipios" Relationship="Self.FK__Localidad__Munic__6754599E" FromRole="Localidades" ToRole="Municipios" />
+    <NavigationProperty Name="Zonas" Relationship="Self.FK__Zonas__Localidad__6B24EA82" FromRole="Localidades" ToRole="Zonas" />
+  </EntityType>
+  <EntityType Name="Metodos_Pago">
+    <Key>
+      <PropertyRef Name="MetodoPagoID" />
+    </Key>
+    <Property Name="MetodoPagoID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Nombre" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Pagos" Relationship="Self.FK__Pagos__MetodoPag__0C85DE4D" FromRole="Metodos_Pago" ToRole="Pagos" />
+  </EntityType>
+  <EntityType Name="Municipios">
+    <Key>
+      <PropertyRef Name="MunicipioID" />
+    </Key>
+    <Property Name="MunicipioID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="DepartamentoID" Type="Int32" />
+    <Property Name="Nombre" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Departamentos" Relationship="Self.FK__Municipio__Depar__6383C8BA" FromRole="Municipios" ToRole="Departamentos" />
+    <NavigationProperty Name="Localidades" Relationship="Self.FK__Localidad__Munic__6754599E" FromRole="Municipios" ToRole="Localidades" />
+  </EntityType>
+  <EntityType Name="Pagos">
+    <Key>
+      <PropertyRef Name="PagoID" />
+    </Key>
+    <Property Name="PagoID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="PedidoID" Type="Int32" />
+    <Property Name="MetodoPagoID" Type="Int32" />
+    <Property Name="PayPalOrderID" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="TransaccionID" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="EstadoPago" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <Property Name="MontoPagado" Type="Decimal" Precision="18" Scale="2" />
+    <Property Name="FechaPago" Type="DateTime" Precision="3" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Metodos_Pago" Relationship="Self.FK__Pagos__MetodoPag__0C85DE4D" FromRole="Pagos" ToRole="Metodos_Pago" />
+    <NavigationProperty Name="Pedidos" Relationship="Self.FK__Pagos__PedidoID__0B91BA14" FromRole="Pagos" ToRole="Pedidos" />
+  </EntityType>
+  <EntityType Name="Pedidos">
+    <Key>
+      <PropertyRef Name="PedidoID" />
+    </Key>
+    <Property Name="PedidoID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="UsuarioID" Type="Int32" />
+    <Property Name="DireccionID" Type="Int32" />
+    <Property Name="Fecha" Type="DateTime" Precision="3" />
+    <Property Name="Total" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+    <Property Name="EstadoPedido" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <Property Name="Activo" Type="Boolean" />
+    <Property Name="RecetaID" Type="Int32" />
+    <NavigationProperty Name="Detalle_Pedido" Relationship="Self.FK__Detalle_P__Pedid__00200768" FromRole="Pedidos" ToRole="Detalle_Pedido" />
+    <NavigationProperty Name="Direcciones" Relationship="Self.FK__Pedidos__Direcci__7B5B524B" FromRole="Pedidos" ToRole="Direcciones" />
+    <NavigationProperty Name="Pagos" Relationship="Self.FK__Pagos__PedidoID__0B91BA14" FromRole="Pedidos" ToRole="Pagos" />
+    <NavigationProperty Name="Recetas" Relationship="Self.FK__Pedidos__RecetaI__7C4F7684" FromRole="Pedidos" ToRole="Recetas" />
+    <NavigationProperty Name="Usuarios" Relationship="Self.FK__Pedidos__Usuario__7A672E12" FromRole="Pedidos" ToRole="Usuarios" />
+  </EntityType>
+  <EntityType Name="Productos">
+    <Key>
+      <PropertyRef Name="ProductoID" />
+    </Key>
+    <Property Name="ProductoID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Nombre" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="Descripcion" Type="String" MaxLength="300" FixedLength="false" Unicode="true" />
+    <Property Name="Marca" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="Precio" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
+    <Property Name="Stock" Type="Int32" Nullable="false" />
+    <Property Name="ImagenUrl" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="CategoriaID" Type="Int32" Nullable="false" />
+    <Property Name="TipoProducto" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="RequiereReceta" Type="Boolean" Nullable="false" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Categorias" Relationship="Self.FK_Productos_Categorias" FromRole="Productos" ToRole="Categorias" />
+    <NavigationProperty Name="Detalle_Pedido" Relationship="Self.FK__Detalle_P__Produ__01142BA1" FromRole="Productos" ToRole="Detalle_Pedido" />
+  </EntityType>
+  <EntityType Name="Recetas">
+    <Key>
+      <PropertyRef Name="RecetaID" />
+    </Key>
+    <Property Name="RecetaID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="UsuarioID" Type="Int32" Nullable="false" />
+    <Property Name="OjoDerecho_Esfera" Type="Decimal" Precision="5" Scale="2" />
+    <Property Name="OjoDerecho_Cilindro" Type="Decimal" Precision="5" Scale="2" />
+    <Property Name="OjoDerecho_Eje" Type="Int32" />
+    <Property Name="OjoIzquierdo_Esfera" Type="Decimal" Precision="5" Scale="2" />
+    <Property Name="OjoIzquierdo_Cilindro" Type="Decimal" Precision="5" Scale="2" />
+    <Property Name="OjoIzquierdo_Eje" Type="Int32" />
+    <Property Name="DistanciaPupilar" Type="Decimal" Precision="5" Scale="2" />
+    <Property Name="FechaEmision" Type="DateTime" Precision="3" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Pedidos" Relationship="Self.FK__Pedidos__RecetaI__7C4F7684" FromRole="Recetas" ToRole="Pedidos" />
+    <NavigationProperty Name="Usuarios" Relationship="Self.FK__Recetas__Usuario__74AE54BC" FromRole="Recetas" ToRole="Usuarios" />
+  </EntityType>
+  <EntityType Name="Usuarios">
+    <Key>
+      <PropertyRef Name="UsuarioID" />
+    </Key>
+    <Property Name="UsuarioID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="Correo" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="PasswordHash" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="Rol" Type="String" MaxLength="20" FixedLength="false" Unicode="true" Nullable="false" />
+    <Property Name="FechaRegistro" Type="DateTime" Precision="3" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Datos_Personales" Relationship="Self.FK__Datos_Per__Usuar__5CD6CB2B" FromRole="Usuarios" ToRole="Datos_Personales" />
+    <NavigationProperty Name="Direcciones" Relationship="Self.FK__Direccion__Usuar__6EF57B66" FromRole="Usuarios" ToRole="Direcciones" />
+    <NavigationProperty Name="Pedidos" Relationship="Self.FK__Pedidos__Usuario__7A672E12" FromRole="Usuarios" ToRole="Pedidos" />
+    <NavigationProperty Name="Recetas" Relationship="Self.FK__Recetas__Usuario__74AE54BC" FromRole="Usuarios" ToRole="Recetas" />
+  </EntityType>
+  <EntityType Name="Zonas">
+    <Key>
+      <PropertyRef Name="ZonaID" />
+    </Key>
+    <Property Name="ZonaID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="LocalidadID" Type="Int32" />
+    <Property Name="Nombre" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="Activo" Type="Boolean" />
+    <NavigationProperty Name="Direcciones" Relationship="Self.FK__Direccion__ZonaI__6FE99F9F" FromRole="Zonas" ToRole="Direcciones" />
+    <NavigationProperty Name="Localidades" Relationship="Self.FK__Zonas__Localidad__6B24EA82" FromRole="Zonas" ToRole="Localidades" />
+  </EntityType>
+  <Association Name="FK_Productos_Categorias">
+    <End Role="Categorias" Type="Self.Categorias" Multiplicity="1" />
+    <End Role="Productos" Type="Self.Productos" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Categorias">
+        <PropertyRef Name="CategoriaID" />
+      </Principal>
+      <Dependent Role="Productos">
+        <PropertyRef Name="CategoriaID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Datos_Per__Usuar__5CD6CB2B">
+    <End Role="Usuarios" Type="Self.Usuarios" Multiplicity="0..1" />
+    <End Role="Datos_Personales" Type="Self.Datos_Personales" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Usuarios">
+        <PropertyRef Name="UsuarioID" />
+      </Principal>
+      <Dependent Role="Datos_Personales">
+        <PropertyRef Name="UsuarioID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Municipio__Depar__6383C8BA">
+    <End Role="Departamentos" Type="Self.Departamentos" Multiplicity="0..1" />
+    <End Role="Municipios" Type="Self.Municipios" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Departamentos">
+        <PropertyRef Name="DepartamentoID" />
+      </Principal>
+      <Dependent Role="Municipios">
+        <PropertyRef Name="DepartamentoID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Detalle_P__Pedid__00200768">
+    <End Role="Pedidos" Type="Self.Pedidos" Multiplicity="0..1" />
+    <End Role="Detalle_Pedido" Type="Self.Detalle_Pedido" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Pedidos">
+        <PropertyRef Name="PedidoID" />
+      </Principal>
+      <Dependent Role="Detalle_Pedido">
+        <PropertyRef Name="PedidoID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Detalle_P__Produ__01142BA1">
+    <End Role="Productos" Type="Self.Productos" Multiplicity="0..1" />
+    <End Role="Detalle_Pedido" Type="Self.Detalle_Pedido" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Productos">
+        <PropertyRef Name="ProductoID" />
+      </Principal>
+      <Dependent Role="Detalle_Pedido">
+        <PropertyRef Name="ProductoID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Direccion__Usuar__6EF57B66">
+    <End Role="Usuarios" Type="Self.Usuarios" Multiplicity="0..1" />
+    <End Role="Direcciones" Type="Self.Direcciones" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Usuarios">
+        <PropertyRef Name="UsuarioID" />
+      </Principal>
+      <Dependent Role="Direcciones">
+        <PropertyRef Name="UsuarioID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Direccion__ZonaI__6FE99F9F">
+    <End Role="Zonas" Type="Self.Zonas" Multiplicity="0..1" />
+    <End Role="Direcciones" Type="Self.Direcciones" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Zonas">
+        <PropertyRef Name="ZonaID" />
+      </Principal>
+      <Dependent Role="Direcciones">
+        <PropertyRef Name="ZonaID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Pedidos__Direcci__7B5B524B">
+    <End Role="Direcciones" Type="Self.Direcciones" Multiplicity="0..1" />
+    <End Role="Pedidos" Type="Self.Pedidos" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Direcciones">
+        <PropertyRef Name="DireccionID" />
+      </Principal>
+      <Dependent Role="Pedidos">
+        <PropertyRef Name="DireccionID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Localidad__Munic__6754599E">
+    <End Role="Municipios" Type="Self.Municipios" Multiplicity="0..1" />
+    <End Role="Localidades" Type="Self.Localidades" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Municipios">
+        <PropertyRef Name="MunicipioID" />
+      </Principal>
+      <Dependent Role="Localidades">
+        <PropertyRef Name="MunicipioID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Zonas__Localidad__6B24EA82">
+    <End Role="Localidades" Type="Self.Localidades" Multiplicity="0..1" />
+    <End Role="Zonas" Type="Self.Zonas" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Localidades">
+        <PropertyRef Name="LocalidadID" />
+      </Principal>
+      <Dependent Role="Zonas">
+        <PropertyRef Name="LocalidadID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Pagos__MetodoPag__0C85DE4D">
+    <End Role="Metodos_Pago" Type="Self.Metodos_Pago" Multiplicity="0..1" />
+    <End Role="Pagos" Type="Self.Pagos" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Metodos_Pago">
+        <PropertyRef Name="MetodoPagoID" />
+      </Principal>
+      <Dependent Role="Pagos">
+        <PropertyRef Name="MetodoPagoID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Pagos__PedidoID__0B91BA14">
+    <End Role="Pedidos" Type="Self.Pedidos" Multiplicity="0..1" />
+    <End Role="Pagos" Type="Self.Pagos" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Pedidos">
+        <PropertyRef Name="PedidoID" />
+      </Principal>
+      <Dependent Role="Pagos">
+        <PropertyRef Name="PedidoID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Pedidos__RecetaI__7C4F7684">
+    <End Role="Recetas" Type="Self.Recetas" Multiplicity="0..1" />
+    <End Role="Pedidos" Type="Self.Pedidos" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Recetas">
+        <PropertyRef Name="RecetaID" />
+      </Principal>
+      <Dependent Role="Pedidos">
+        <PropertyRef Name="RecetaID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Pedidos__Usuario__7A672E12">
+    <End Role="Usuarios" Type="Self.Usuarios" Multiplicity="0..1" />
+    <End Role="Pedidos" Type="Self.Pedidos" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Usuarios">
+        <PropertyRef Name="UsuarioID" />
+      </Principal>
+      <Dependent Role="Pedidos">
+        <PropertyRef Name="UsuarioID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__Recetas__Usuario__74AE54BC">
+    <End Role="Usuarios" Type="Self.Usuarios" Multiplicity="1" />
+    <End Role="Recetas" Type="Self.Recetas" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Usuarios">
+        <PropertyRef Name="UsuarioID" />
+      </Principal>
+      <Dependent Role="Recetas">
+        <PropertyRef Name="UsuarioID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityContainer Name="CentroOpticoEntities" annotation:LazyLoadingEnabled="true">
+    <EntitySet Name="Categorias" EntityType="Self.Categorias" />
+    <EntitySet Name="Datos_Personales" EntityType="Self.Datos_Personales" />
+    <EntitySet Name="Departamentos" EntityType="Self.Departamentos" />
+    <EntitySet Name="Detalle_Pedido" EntityType="Self.Detalle_Pedido" />
+    <EntitySet Name="Direcciones" EntityType="Self.Direcciones" />
+    <EntitySet Name="Localidades" EntityType="Self.Localidades" />
+    <EntitySet Name="Metodos_Pago" EntityType="Self.Metodos_Pago" />
+    <EntitySet Name="Municipios" EntityType="Self.Municipios" />
+    <EntitySet Name="Pagos" EntityType="Self.Pagos" />
+    <EntitySet Name="Pedidos" EntityType="Self.Pedidos" />
+    <EntitySet Name="Productos" EntityType="Self.Productos" />
+    <EntitySet Name="Recetas" EntityType="Self.Recetas" />
+    <EntitySet Name="Usuarios" EntityType="Self.Usuarios" />
+    <EntitySet Name="Zonas" EntityType="Self.Zonas" />
+    <AssociationSet Name="FK_Productos_Categorias" Association="Self.FK_Productos_Categorias">
+      <End Role="Categorias" EntitySet="Categorias" />
+      <End Role="Productos" EntitySet="Productos" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Datos_Per__Usuar__5CD6CB2B" Association="Self.FK__Datos_Per__Usuar__5CD6CB2B">
+      <End Role="Usuarios" EntitySet="Usuarios" />
+      <End Role="Datos_Personales" EntitySet="Datos_Personales" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Municipio__Depar__6383C8BA" Association="Self.FK__Municipio__Depar__6383C8BA">
+      <End Role="Departamentos" EntitySet="Departamentos" />
+      <End Role="Municipios" EntitySet="Municipios" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Detalle_P__Pedid__00200768" Association="Self.FK__Detalle_P__Pedid__00200768">
+      <End Role="Pedidos" EntitySet="Pedidos" />
+      <End Role="Detalle_Pedido" EntitySet="Detalle_Pedido" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Detalle_P__Produ__01142BA1" Association="Self.FK__Detalle_P__Produ__01142BA1">
+      <End Role="Productos" EntitySet="Productos" />
+      <End Role="Detalle_Pedido" EntitySet="Detalle_Pedido" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Direccion__Usuar__6EF57B66" Association="Self.FK__Direccion__Usuar__6EF57B66">
+      <End Role="Usuarios" EntitySet="Usuarios" />
+      <End Role="Direcciones" EntitySet="Direcciones" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Direccion__ZonaI__6FE99F9F" Association="Self.FK__Direccion__ZonaI__6FE99F9F">
+      <End Role="Zonas" EntitySet="Zonas" />
+      <End Role="Direcciones" EntitySet="Direcciones" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Pedidos__Direcci__7B5B524B" Association="Self.FK__Pedidos__Direcci__7B5B524B">
+      <End Role="Direcciones" EntitySet="Direcciones" />
+      <End Role="Pedidos" EntitySet="Pedidos" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Localidad__Munic__6754599E" Association="Self.FK__Localidad__Munic__6754599E">
+      <End Role="Municipios" EntitySet="Municipios" />
+      <End Role="Localidades" EntitySet="Localidades" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Zonas__Localidad__6B24EA82" Association="Self.FK__Zonas__Localidad__6B24EA82">
+      <End Role="Localidades" EntitySet="Localidades" />
+      <End Role="Zonas" EntitySet="Zonas" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Pagos__MetodoPag__0C85DE4D" Association="Self.FK__Pagos__MetodoPag__0C85DE4D">
+      <End Role="Metodos_Pago" EntitySet="Metodos_Pago" />
+      <End Role="Pagos" EntitySet="Pagos" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Pagos__PedidoID__0B91BA14" Association="Self.FK__Pagos__PedidoID__0B91BA14">
+      <End Role="Pedidos" EntitySet="Pedidos" />
+      <End Role="Pagos" EntitySet="Pagos" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Pedidos__RecetaI__7C4F7684" Association="Self.FK__Pedidos__RecetaI__7C4F7684">
+      <End Role="Recetas" EntitySet="Recetas" />
+      <End Role="Pedidos" EntitySet="Pedidos" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Pedidos__Usuario__7A672E12" Association="Self.FK__Pedidos__Usuario__7A672E12">
+      <End Role="Usuarios" EntitySet="Usuarios" />
+      <End Role="Pedidos" EntitySet="Pedidos" />
+    </AssociationSet>
+    <AssociationSet Name="FK__Recetas__Usuario__74AE54BC" Association="Self.FK__Recetas__Usuario__74AE54BC">
+      <End Role="Usuarios" EntitySet="Usuarios" />
+      <End Role="Recetas" EntitySet="Recetas" />
+    </AssociationSet>
+  </EntityContainer>
+</Schema>

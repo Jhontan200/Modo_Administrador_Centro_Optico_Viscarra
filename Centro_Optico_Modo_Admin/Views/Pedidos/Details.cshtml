@@ -1,0 +1,74 @@
+﻿@model Centro_Optico_Modo_Admin.Models.Pedidos
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>Pedidos</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.Fecha)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Fecha)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Total)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Total)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.EstadoPedido)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.EstadoPedido)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Activo)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Activo)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Direcciones.Calle_Avenida)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Direcciones.Calle_Avenida)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Recetas.RecetaID)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Recetas.RecetaID)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Usuarios.Correo)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Usuarios.Correo)
+        </dd>
+
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("Edit", "Edit", new { id = Model.PedidoID }) |
+    @Html.ActionLink("Back to List", "Index")
+</p>
